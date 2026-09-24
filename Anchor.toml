@@ -1,0 +1,22 @@
+skip_local_validator = true
+
+[toolchain]
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+aluminium_art = "FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e"
+
+[programs.devnet]
+aluminium_art = "FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "npx ts-mocha -t 60000 tests/01-deny-path.ts"
+
+[hooks]
