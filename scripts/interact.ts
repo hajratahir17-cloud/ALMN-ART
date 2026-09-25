@@ -207,8 +207,17 @@ async function main() {
   // -------------------------------------------------------------
   const walletA = Keypair.generate();
   const walletB = Keypair.generate();
-  await connection.confirmTransaction(await connection.requestAirdrop(walletA.publicKey, 2e9));
-  await connection.confirmTransaction(await connection.requestAirdrop(walletB.publicKey, 2e9));
+  // Fund from the already-funded issuer wallet instead of the devnet airdrop
+  // faucet - the faucet is heavily rate-limited and often refuses requests
+  // entirely, but a direct transfer from an already-funded wallet always works.
+  await sendAndConfirmTransaction(
+    connection,
+    new Transaction().add(
+      SystemProgram.transfer({ fromPubkey: issuer.publicKey, toPubkey: walletA.publicKey, lamports: 0.05e9 }),
+      SystemProgram.transfer({ fromPubkey: issuer.publicKey, toPubkey: walletB.publicKey, lamports: 0.05e9 })
+    ),
+    [issuer]
+  );
 
   const ataAAddress = getAssociatedTokenAddressSync(
     mint, walletA.publicKey, false, TOKEN_2022_PROGRAM_ID
