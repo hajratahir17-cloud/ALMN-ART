@@ -69,7 +69,7 @@ jobs:
       - name: Fund local wallet
         run: |
           solana config set --url http://127.0.0.1:8899
-          solana airdrop 100 --keypair ~/.config/solana/id.json --url http://127.0.0.1:8899
+          solana airdrop 100 --keypair "$HOME/.config/solana/id.json" --url http://127.0.0.1:8899
 
       - name: Deploy to local validator
         run: anchor deploy --provider.cluster localnet
@@ -77,5 +77,6 @@ jobs:
       - name: Run test suite
         env:
           ANCHOR_PROVIDER_URL: http://127.0.0.1:8899
-          ANCHOR_WALLET: ~/.config/solana/id.json
-        run: npx ts-mocha -t 200000 tests/01-deny-path.ts tests/02-caps.ts tests/03-reserve-invariant.ts tests/04-authority.ts
+        run: |
+          export ANCHOR_WALLET="$HOME/.config/solana/id.json"
+          npx ts-mocha -t 200000 tests/01-deny-path.ts tests/02-caps.ts tests/03-reserve-invariant.ts tests/04-authority.ts
