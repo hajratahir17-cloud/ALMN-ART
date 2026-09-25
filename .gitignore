@@ -1,6 +1,5 @@
 .anchor
 .DS_Store
-target
 **/*.rs.bk
 node_modules
 test-ledger
@@ -15,3 +14,20 @@ id.json
 # Local test artifacts
 my-test-ledger
 dist
+
+# target/ - ignore everything by default, except the program's own deploy
+# keypair (see exception below). Using target/* instead of a bare "target"
+# so git actually traverses into the directory to evaluate that exception -
+# a bare "target" line would block traversal entirely and the exception
+# below would silently never apply.
+target/*
+!target/deploy/
+target/deploy/*
+
+# EXCEPTION: the program's own deploy keypair is not a security secret
+# (it holds no funds; only the separate upgrade authority controls who
+# can upgrade the program) - it must be committed so CI and fresh clones
+# deploy to the exact same program ID that's hardcoded via declare_id! in
+# lib.rs. Without this, a fresh checkout generates a random new keypair
+# and anchor build fails with DeclaredProgramIdMismatch.
+!target/deploy/aluminium_art-keypair.json
