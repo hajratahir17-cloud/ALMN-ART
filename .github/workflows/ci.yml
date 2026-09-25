@@ -8,7 +8,10 @@ on:
 
 env:
   SOLANA_VERSION: 3.1.10
-  ANCHOR_VERSION: 0.31.1
+  # Must match the anchor-lang version declared in
+  # programs/aluminium-art/Cargo.toml exactly - anchor build refuses to
+  # run at all if the installed CLI doesn't match that dependency version.
+  ANCHOR_VERSION: 1.1.2
   RUST_TOOLCHAIN: 1.89.0
 
 jobs:
@@ -52,6 +55,9 @@ jobs:
       - name: Install JS dependencies
         run: npm install
 
+      - name: Generate a fresh local keypair
+        run: solana-keygen new --no-bip39-passphrase --silent
+
       - name: Build program
         run: anchor build
 
@@ -68,8 +74,8 @@ jobs:
       - name: Deploy to local validator
         run: anchor deploy --provider.cluster localnet
 
-      - name: Run deny-path tests
+      - name: Run test suite
         env:
           ANCHOR_PROVIDER_URL: http://127.0.0.1:8899
           ANCHOR_WALLET: ~/.config/solana/id.json
-        run: npx ts-mocha -t 60000 tests/01-deny-path.ts
+        run: npx ts-mocha -t 200000 tests/01-deny-path.ts tests/02-caps.ts tests/03-reserve-invariant.ts tests/04-authority.ts
