@@ -213,7 +213,14 @@ describe("04 - authority: delegate recall and tamper resistance", () => {
   });
 
   it("8b. the Permanent Delegate recalls tokens from the same frozen, revoked wallet (thaw -> transfer -> freeze)", async () => {
-    const before = await getAccount(connection, ataA, "confirmed", TOKEN_2022_PROGRAM_ID);
+    // Same commitment-level lag as elsewhere in this suite: test 8a's
+    // freeze can land after this read fires at "confirmed" commitment -
+    // retry briefly rather than racing a single read.
+    let before = await getAccount(connection, ataA, "confirmed", TOKEN_2022_PROGRAM_ID);
+    for (let attempt = 0; attempt < 10 && !before.isFrozen; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      before = await getAccount(connection, ataA, "confirmed", TOKEN_2022_PROGRAM_ID);
+    }
     assert.isTrue(before.isFrozen, "expected walletA's account to still be frozen from test 8a");
 
     // Step 1: thaw (freeze authority).
