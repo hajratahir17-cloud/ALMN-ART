@@ -196,11 +196,17 @@ describe("01 - deny path", () => {
     walletA = Keypair.generate();
     walletB = Keypair.generate();
     walletC = Keypair.generate();
-    await Promise.all(
-      [walletA, walletB, walletC].map(async (w) => {
-        const sig = await connection.requestAirdrop(w.publicKey, 2e9);
-        await connection.confirmTransaction(sig);
-      })
+    // Fund from the already-funded issuer wallet instead of the devnet
+    // airdrop faucet, which is heavily rate-limited and often refuses
+    // requests entirely - a direct transfer always works.
+    await sendAndConfirmTransaction(
+      connection,
+      new Transaction().add(
+        ...[walletA, walletB, walletC].map((w) =>
+          SystemProgram.transfer({ fromPubkey: issuer.publicKey, toPubkey: w.publicKey, lamports: 0.05e9 })
+        )
+      ),
+      [issuer]
     );
 
     ataA = getAssociatedTokenAddressSync(mint, walletA.publicKey, false, TOKEN_2022_PROGRAM_ID);

@@ -94,6 +94,36 @@ re-verifies and re-thaws it.
 - Redemption processing where tokens need to move from a user's wallet to
   the burn/redemption flow outside the user's own signature.
 
+## One-time setup requirement, discovered via `tests/04-authority.ts`
+
+Before the Permanent Delegate can ever successfully recall anything, its
+own wallet must be run through `add_verified_wallet` once, exactly like a
+normal user:
+
+```ts
+await program.methods.addVerifiedWallet()
+  .accounts({ payer, authority: complianceAuthority, config, owner: permanentDelegate.publicKey, allowlist, velocity, systemProgram })
+  .rpc();
+```
+
+This is **not** real KYC for the delegate — its `is_verified` flag is
+never actually read during a recall (the bypass in `transfer_hook_logic`
+returns before reaching that check). It's a structural requirement: when
+the delegate signs a transfer, Token-2022 places the delegate's own
+pubkey at the "owner" position in the hook's account list (not the token
+account's real owner) - and `source_allowlist`/`source_velocity` are
+derived from that same position. Anchor requires those accounts to exist
+and deserialize correctly *before* the handler runs at all, regardless of
+whether the bypass logic will ever read them. Skip this step and the
+first real recall attempt fails with `AccountNotInitialized`, not a
+silent bypass.
+
+This is a known design gap, not a security issue (nothing is bypassed
+that shouldn't be) - just an easy-to-miss operational prerequisite.
+Fixing it properly (e.g. a dedicated delegate-only instruction path that
+doesn't require these accounts at all) is a good candidate for hardening
+before mainnet, but isn't required for correctness today.
+
 ## What this does NOT bypass
 
 - The freeze itself (Step 1 is mandatory if the target account is
