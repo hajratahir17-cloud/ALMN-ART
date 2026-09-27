@@ -1,0 +1,223 @@
+{
+  "generatedAt": "2026-09-27T18:15:22.836Z",
+  "cluster": "https://devnet.helius-rpc.com/?api-key=ef90c952-e47b-4837-b95e-efc24f58cbdd",
+  "programId": "FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e",
+  "mint": "3N6keEnpQSjqvmrLvkwo1oPALS21wUuipUDfcxM4z8r1",
+  "issuer": "D34ETPwzMqyWvZ5xAERhd2ep1FEGtMgFwS7W5X8Q5CWZ",
+  "permanentDelegate": "HrccW5LhjtPcZPAaqXz8MBxrP6cWvfrX6VNPuFKvoPng",
+  "walletA": "4yK8inqBsD4YUuw3CF7prKXoHd9Kr9wP7TUQN5vqpt1E",
+  "walletB": "7cXFsdqzneoZmrGFYPesatYmwE24NFKkm9DsfXTFAS39",
+  "custody": "2hiWBGD1C5JdygPKyhhZ97QpDfDPa1DZYe1GkoTJZinQ",
+  "steps": [
+    {
+      "step": 1,
+      "name": "Create mint (Transfer Hook + Permanent Delegate + Default Frozen + Metadata) and hand off mint authority to program PDA",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "2HKQDUVN1xRKuKfJQwBzo79AJpSjRM3HfZXmN5bjmipkZ6Vq46vetUyFoXQ4zw96bfsKoqkBcoG4ne19U11kXh7i",
+      "gramsIssued": null,
+      "gramsCommitted": null,
+      "timestamp": "2026-09-27T18:14:26.136Z"
+    },
+    {
+      "step": 2,
+      "name": "initialize_config (per_tx_cap = 50g, permanent_delegate = dedicated compliance keypair)",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "5Lig6dHoJyXXQR86uHJTKGUePcLGy23hb7JDgyo73rtQQmusTB4kCFvmaZhPf7DRuzNULzMK2QbWhyV7rMkaiHyz",
+      "gramsIssued": null,
+      "gramsCommitted": null,
+      "timestamp": "2026-09-27T18:14:31.163Z"
+    },
+    {
+      "step": 3,
+      "name": "initialize_reserve (grams_committed = 1000g, lot_id = 1)",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "2qf7VKsnhoJnpjyVP45mHCXFFCeJc639kh1HPN3BSbiCBbV2S2ZDzKmPeFtwJR5zzLhMGApJkJPHgF9V6dKMXURV",
+      "gramsIssued": "0",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:14:35.215Z"
+    },
+    {
+      "step": 4,
+      "name": "initialize_extra_account_meta_list (wires the Transfer Hook into Token-2022)",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "5PMrZv4etxCQvGZmRtAJ4pVD9Z9sFCB4rR3Uviw1GpUGceAGCAm3vRAVLGd7omgfwNkaameTtVVfGrpbtZhzdATn",
+      "gramsIssued": "0",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:14:40.457Z"
+    },
+    {
+      "step": 5,
+      "name": "add_verified_wallet(A) - B intentionally left unverified",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "3aBo6JeBF1ZRphYP4HcjssCwSGg7xGL2K1WYfs6Dn61h7KHWghRMtnko4DhCf8ZjjaRLgbZsrMfQG7UpxXnnf7QQ",
+      "gramsIssued": "0",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:14:51.796Z"
+    },
+    {
+      "step": 6,
+      "name": "mint_tokens(10g) to wallet A - within reserve, expect success",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "3mjjBTVEpdzduyXJ8UvmFropP59xq6P7RqtagStG9mZzAZiBnmCUQx19TD7PGwDMMQHX8ZDwsHQCp3WW4KYJ7fdh",
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:14:53.371Z"
+    },
+    {
+      "step": 7,
+      "name": "mint_tokens(5000g) to wallet A - exceeds 1000g reserve, expect ReserveExceeded failure",
+      "expected": "failure",
+      "outcome": "failure",
+      "asExpected": true,
+      "signature": null,
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:14:54.459Z"
+    },
+    {
+      "step": 8,
+      "name": "Transfer 1g, A -> B while B is unverified, expect NotVerified/AccountNotInitialized failure",
+      "expected": "failure",
+      "outcome": "failure",
+      "asExpected": true,
+      "signature": null,
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:14:56.875Z"
+    },
+    {
+      "step": 9,
+      "name": "add_verified_wallet(B)",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "2JRxPiLgd4sCoBREyEMVJCZxsbRPLtk8MiSNmmUH6KRS2rHrRFPHGxGQNRRdM4tbvZpXj3mnRWxJjAeRTErZPPW7",
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:14:58.933Z"
+    },
+    {
+      "step": 10,
+      "name": "Transfer 1g, A -> B, both now verified, expect success",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "2kxG15ZNYYBiAJx8S5fGHc3BpNTBVxwhPqAhQR5vydaz7BbCVEWMT5zyFUQpJu3rB6RKPXAxQbrbNqWgzkGN8kXk",
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:15:04.427Z"
+    },
+    {
+      "step": 11,
+      "name": "Transfer 60g, A -> B (per_tx_cap is 50g), expect CapExceeded failure",
+      "expected": "failure",
+      "outcome": "failure",
+      "asExpected": true,
+      "signature": null,
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:15:06.047Z"
+    },
+    {
+      "step": 12,
+      "name": "revoke_wallet(B) - simulated compliance breach",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "cf4PBx9yEyx3ZZurUtYFvMGXeD3nzMnMTwuKofMLD2bpKCX3FN4yHBr6bgJtGD9SoQq3DqVtfaM7oXjfxMY3nn5",
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:15:08.410Z"
+    },
+    {
+      "step": 13,
+      "name": "Transfer 1g, B -> A after B's revocation, expect NotVerified failure",
+      "expected": "failure",
+      "outcome": "failure",
+      "asExpected": true,
+      "signature": null,
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:15:10.425Z"
+    },
+    {
+      "step": 14,
+      "name": "Compliance proactively freezes B's account ahead of recall (models a real breach response, separate from revoke_wallet)",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "5VEPRwUzBnMu7NvMYCicjxoWm6k4UuQgnNjm5GqWHPi6ookN5tZqiRWdKcjMt8HdEBb8b7CtVSaPQdFvRjwdVcn5",
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:15:13.846Z"
+    },
+    {
+      "step": 15,
+      "name": "add_verified_wallet(permanent_delegate) - one-time structural setup, not real KYC (see RECALL.md)",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "hdQHEE2g7DYinp5NZgrDoD55E9r32NxaMBTQeuKBsDxpRChYe4efqePjbCY2mr7fRJqrkXYW64mR6f1qQL5UZZp",
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:15:15.650Z"
+    },
+    {
+      "step": 16,
+      "name": "add_verified_wallet(custody) - the recall destination's owner also needs this structurally: Anchor requires destination_allowlist/destination_velocity to deserialize before the handler body runs, even though the delegate bypass never reads is_verified on them (see RECALL.md)",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "4D5f8tTFkNYmoMTCDPeiQREynsoCfiWjuSyVttt9WS2ms46GrARyGfPgwT5a9R2H5owX8wg45H9vWKHXGT5Y7rk5",
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:15:17.494Z"
+    },
+    {
+      "step": 17,
+      "name": "Recall step 1/3: thaw B's token account (frozen-by-default, must be thawed before any debit)",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "3ZLgqANTAKtZXZXKNoR65BjiLJpbhs3xfYErFA8dvbuqbmraUYoAxtyFswUCnx8rCY8SdAdzZLwpstWFR5VLpnfG",
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:15:18.506Z"
+    },
+    {
+      "step": 18,
+      "name": "Recall step 2/3: Permanent Delegate transfers B's remaining balance to custody - bypasses KYC/cap/velocity",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "366pfnZ6nMg7br8ADTK2Ay3ZzNThkKjRojrAKfJsXvE5QJdTDPvw2noaoUoK1ybzvVZ3BtZkACKbwoJPPHugdwbf",
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:15:21.099Z"
+    },
+    {
+      "step": 19,
+      "name": "Recall step 3/3: re-freeze B's account, restoring default-deny state",
+      "expected": "success",
+      "outcome": "success",
+      "asExpected": true,
+      "signature": "AeKujf4U1E5kibmMLmbfjHpdYRozqywRRozRezjgdCdCQ4mUPGqq6TVRpZQm1ZjQzKkKUA5mmQ4oz3QLowhSw6d",
+      "gramsIssued": "10000000",
+      "gramsCommitted": "1000000000",
+      "timestamp": "2026-09-27T18:15:22.835Z"
+    }
+  ],
+  "allStepsAsExpected": true
+}

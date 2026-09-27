@@ -1,0 +1,16 @@
+Program ID: FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e
+Cluster: https://devnet.helius-rpc.com/?api-key=ef90c952-e47b-4837-b95e-efc24f58cbdd
+Generated: 2026-09-27T18:17:10.537Z
+
+Source git commit: 56ef7f8c1cfc695142d203362ae6fee445431b4e
+
+Program account: FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e (36 bytes - BPF Upgradeable Loader pointer, not the executable itself)
+Program account owner: BPFLoaderUpgradeab1e11111111111111111111111
+
+ProgramData account: FhFDFPH3RtuYfmpnSRhLdeNa2Yk4y3vNcputHNdRYza
+ProgramData account data length: 299613 bytes
+ProgramData account data SHA-256 (this IS the deployed executable + upgrade metadata): 866f12111eb05e72fa05caa854aacd6daeaa3c0f1a5e6d4c8cde1f05654a6729
+
+To independently re-verify:
+  solana program show FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e --url https://devnet.helius-rpc.com/?api-key=ef90c952-e47b-4837-b95e-efc24f58cbdd
+  solana program dump FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e program.so --url https://devnet.helius-rpc.com/?api-key=ef90c952-e47b-4837-b95e-efc24f58cbdd && sha256sum program.so

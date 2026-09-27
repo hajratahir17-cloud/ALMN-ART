@@ -1,0 +1,146 @@
+===== 2HKQDUVN1xRKuKfJQwBzo79AJpSjRM3HfZXmN5bjmipkZ6Vq46vetUyFoXQ4zw96bfsKoqkBcoG4ne19U11kXh7i =====
+Program 11111111111111111111111111111111 invoke [1]
+Program 11111111111111111111111111111111 success
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]
+Program log: MetadataPointerInstruction::Initialize
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1321 of 1202850 compute units
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]
+Program log: TransferHookInstruction::Initialize
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1382 of 1201529 compute units
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]
+Program log: Instruction: InitializePermanentDelegate
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1380 of 1200147 compute units
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]
+Program log: DefaultAccountStateInstruction::Initialize
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1467 of 1198767 compute units
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]
+Program log: Instruction: InitializeMint
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 2747 of 1197300 compute units
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]
+Program log: TokenMetadataInstruction: Initialize
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 5388 of 1194553 compute units
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success
+
+===== 5Lig6dHoJyXXQR86uHJTKGUePcLGy23hb7JDgyo73rtQQmusTB4kCFvmaZhPf7DRuzNULzMK2QbWhyV7rMkaiHyz =====
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e invoke [1]
+Program log: Instruction: InitializeConfig
+Program 11111111111111111111111111111111 invoke [2]
+Program 11111111111111111111111111111111 success
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e consumed 14060 of 200000 compute units
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e success
+
+===== 2qf7VKsnhoJnpjyVP45mHCXFFCeJc639kh1HPN3BSbiCBbV2S2ZDzKmPeFtwJR5zzLhMGApJkJPHgF9V6dKMXURV =====
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e invoke [1]
+Program log: Instruction: InitializeReserve
+Program 11111111111111111111111111111111 invoke [2]
+Program 11111111111111111111111111111111 success
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e consumed 11454 of 200000 compute units
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e success
+
+===== 5PMrZv4etxCQvGZmRtAJ4pVD9Z9sFCB4rR3Uviw1GpUGceAGCAm3vRAVLGd7omgfwNkaameTtVVfGrpbtZhzdATn =====
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e invoke [1]
+Program log: Instruction: InitializeExtraAccountMetaList
+Program 11111111111111111111111111111111 invoke [2]
+Program 11111111111111111111111111111111 success
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e consumed 11070 of 200000 compute units
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e success
+
+===== 3aBo6JeBF1ZRphYP4HcjssCwSGg7xGL2K1WYfs6Dn61h7KHWghRMtnko4DhCf8ZjjaRLgbZsrMfQG7UpxXnnf7QQ =====
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e invoke [1]
+Program log: Instruction: AddVerifiedWallet
+Program 11111111111111111111111111111111 invoke [2]
+Program 11111111111111111111111111111111 success
+Program 11111111111111111111111111111111 invoke [2]
+Program 11111111111111111111111111111111 success
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e consumed 21106 of 200000 compute units
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e success
+
+===== 3mjjBTVEpdzduyXJ8UvmFropP59xq6P7RqtagStG9mZzAZiBnmCUQx19TD7PGwDMMQHX8ZDwsHQCp3WW4KYJ7fdh =====
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e invoke [1]
+Program log: Instruction: MintTokens
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [2]
+Program log: Instruction: MintTo
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 2612 of 188206 compute units
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e consumed 15181 of 200000 compute units
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e success
+
+===== 2JRxPiLgd4sCoBREyEMVJCZxsbRPLtk8MiSNmmUH6KRS2rHrRFPHGxGQNRRdM4tbvZpXj3mnRWxJjAeRTErZPPW7 =====
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e invoke [1]
+Program log: Instruction: AddVerifiedWallet
+Program 11111111111111111111111111111111 invoke [2]
+Program 11111111111111111111111111111111 success
+Program 11111111111111111111111111111111 invoke [2]
+Program 11111111111111111111111111111111 success
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e consumed 18106 of 200000 compute units
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e success
+
+===== 2kxG15ZNYYBiAJx8S5fGHc3BpNTBVxwhPqAhQR5vydaz7BbCVEWMT5zyFUQpJu3rB6RKPXAxQbrbNqWgzkGN8kXk =====
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]
+Program log: Instruction: TransferChecked
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e invoke [2]
+Program log: Transfer of 1000000 approved - KYC and velocity checks passed
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e consumed 17964 of 171747 compute units
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e success
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 47099 of 200000 compute units
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success
+
+===== cf4PBx9yEyx3ZZurUtYFvMGXeD3nzMnMTwuKofMLD2bpKCX3FN4yHBr6bgJtGD9SoQq3DqVtfaM7oXjfxMY3nn5 =====
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e invoke [1]
+Program log: Instruction: RevokeWallet
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e consumed 12932 of 200000 compute units
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e success
+
+===== 5VEPRwUzBnMu7NvMYCicjxoWm6k4UuQgnNjm5GqWHPi6ookN5tZqiRWdKcjMt8HdEBb8b7CtVSaPQdFvRjwdVcn5 =====
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]
+Program log: Instruction: FreezeAccount
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1664 of 200000 compute units
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success
+
+===== hdQHEE2g7DYinp5NZgrDoD55E9r32NxaMBTQeuKBsDxpRChYe4efqePjbCY2mr7fRJqrkXYW64mR6f1qQL5UZZp =====
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e invoke [1]
+Program log: Instruction: AddVerifiedWallet
+Program 11111111111111111111111111111111 invoke [2]
+Program 11111111111111111111111111111111 success
+Program 11111111111111111111111111111111 invoke [2]
+Program 11111111111111111111111111111111 success
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e consumed 21106 of 200000 compute units
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e success
+
+===== 4D5f8tTFkNYmoMTCDPeiQREynsoCfiWjuSyVttt9WS2ms46GrARyGfPgwT5a9R2H5owX8wg45H9vWKHXGT5Y7rk5 =====
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e invoke [1]
+Program log: Instruction: AddVerifiedWallet
+Program 11111111111111111111111111111111 invoke [2]
+Program 11111111111111111111111111111111 success
+Program 11111111111111111111111111111111 invoke [2]
+Program 11111111111111111111111111111111 success
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e consumed 19606 of 200000 compute units
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e success
+
+===== 3ZLgqANTAKtZXZXKNoR65BjiLJpbhs3xfYErFA8dvbuqbmraUYoAxtyFswUCnx8rCY8SdAdzZLwpstWFR5VLpnfG =====
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]
+Program log: Instruction: ThawAccount
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1664 of 200000 compute units
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success
+
+===== 366pfnZ6nMg7br8ADTK2Ay3ZzNThkKjRojrAKfJsXvE5QJdTDPvw2noaoUoK1ybzvVZ3BtZkACKbwoJPPHugdwbf =====
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]
+Program log: Instruction: TransferChecked
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e invoke [2]
+Program log: Permanent Delegate recall - compliance checks bypassed
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e consumed 18895 of 170239 compute units
+Program FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e success
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 49538 of 200000 compute units
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success
+
+===== AeKujf4U1E5kibmMLmbfjHpdYRozqywRRozRezjgdCdCQ4mUPGqq6TVRpZQm1ZjQzKkKUA5mmQ4oz3QLowhSw6d =====
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]
+Program log: Instruction: FreezeAccount
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1664 of 200000 compute units
+Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success
+

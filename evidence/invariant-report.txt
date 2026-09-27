@@ -1,0 +1,56 @@
+Invariant checked: grams_issued <= grams_committed
+============================================================
+
+[3] initialize_reserve (grams_committed = 1000g, lot_id = 1)
+    grams_issued=0 grams_committed=1000000000 -> HELD
+
+[4] initialize_extra_account_meta_list (wires the Transfer Hook into Token-2022)
+    grams_issued=0 grams_committed=1000000000 -> HELD
+
+[5] add_verified_wallet(A) - B intentionally left unverified
+    grams_issued=0 grams_committed=1000000000 -> HELD
+
+[6] mint_tokens(10g) to wallet A - within reserve, expect success
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[7] mint_tokens(5000g) to wallet A - exceeds 1000g reserve, expect ReserveExceeded failure
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[8] Transfer 1g, A -> B while B is unverified, expect NotVerified/AccountNotInitialized failure
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[9] add_verified_wallet(B)
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[10] Transfer 1g, A -> B, both now verified, expect success
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[11] Transfer 60g, A -> B (per_tx_cap is 50g), expect CapExceeded failure
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[12] revoke_wallet(B) - simulated compliance breach
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[13] Transfer 1g, B -> A after B's revocation, expect NotVerified failure
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[14] Compliance proactively freezes B's account ahead of recall (models a real breach response, separate from revoke_wallet)
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[15] add_verified_wallet(permanent_delegate) - one-time structural setup, not real KYC (see RECALL.md)
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[16] add_verified_wallet(custody) - the recall destination's owner also needs this structurally: Anchor requires destination_allowlist/destination_velocity to deserialize before the handler body runs, even though the delegate bypass never reads is_verified on them (see RECALL.md)
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[17] Recall step 1/3: thaw B's token account (frozen-by-default, must be thawed before any debit)
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[18] Recall step 2/3: Permanent Delegate transfers B's remaining balance to custody - bypasses KYC/cap/velocity
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+[19] Recall step 3/3: re-freeze B's account, restoring default-deny state
+    grams_issued=10000000 grams_committed=1000000000 -> HELD
+
+
+Overall: invariant HELD at every observed step
