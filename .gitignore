@@ -31,3 +31,6 @@ target/deploy/*
 # lib.rs. Without this, a fresh checkout generates a random new keypair
 # and anchor build fails with DeclaredProgramIdMismatch.
 !target/deploy/aluminium_art-keypair.json
+
+# Contains raw devnet private keys for demo wallets - never commit
+demo-mint.json

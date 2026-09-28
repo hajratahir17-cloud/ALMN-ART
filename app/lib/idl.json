@@ -1,0 +1,152 @@
+{
+  "address": "FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e",
+  "metadata": {
+    "name": "aluminium_art",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "add_verified_wallet",
+      "discriminator": [101, 85, 186, 63, 249, 170, 119, 150],
+      "accounts": [
+        { "name": "payer", "writable": true, "signer": true },
+        { "name": "authority", "signer": true },
+        { "name": "config", "pda": { "seeds": [{ "kind": "const", "value": [99, 111, 110, 102, 105, 103] }, { "kind": "account", "path": "config.mint", "account": "Config" }] } },
+        { "name": "owner" },
+        { "name": "allowlist", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [97, 108, 108, 111, 119] }, { "kind": "account", "path": "config.mint", "account": "Config" }, { "kind": "account", "path": "owner" }] } },
+        { "name": "velocity", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [118, 101, 108] }, { "kind": "account", "path": "config.mint", "account": "Config" }, { "kind": "account", "path": "owner" }] } },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_config",
+      "discriminator": [208, 127, 21, 1, 194, 190, 196, 70],
+      "accounts": [
+        { "name": "payer", "writable": true, "signer": true },
+        { "name": "mint" },
+        { "name": "config", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [99, 111, 110, 102, 105, 103] }, { "kind": "account", "path": "mint" }] } },
+        { "name": "mint_authority", "pda": { "seeds": [{ "kind": "const", "value": [109, 105, 110, 116, 45, 97, 117, 116, 104, 111, 114, 105, 116, 121] }, { "kind": "account", "path": "mint" }] } },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "compliance_authority", "type": "pubkey" },
+        { "name": "permanent_delegate", "type": "pubkey" },
+        { "name": "per_tx_cap", "type": "u64" }
+      ]
+    },
+    {
+      "name": "initialize_extra_account_meta_list",
+      "discriminator": [92, 197, 174, 197, 41, 124, 19, 3],
+      "accounts": [
+        { "name": "payer", "writable": true, "signer": true },
+        { "name": "extra_account_meta_list", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [101, 120, 116, 114, 97, 45, 97, 99, 99, 111, 117, 110, 116, 45, 109, 101, 116, 97, 115] }, { "kind": "account", "path": "mint" }] } },
+        { "name": "mint" },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_reserve",
+      "discriminator": [91, 188, 92, 135, 153, 155, 112, 16],
+      "accounts": [
+        { "name": "payer", "writable": true, "signer": true },
+        { "name": "authority", "signer": true },
+        { "name": "mint" },
+        { "name": "config", "pda": { "seeds": [{ "kind": "const", "value": [99, 111, 110, 102, 105, 103] }, { "kind": "account", "path": "mint" }] } },
+        { "name": "reserve", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [114, 101, 115, 101, 114, 118, 101] }, { "kind": "account", "path": "mint" }] } },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "lot_id", "type": "u64" },
+        { "name": "assay_ref", "type": { "array": ["u8", 32] } },
+        { "name": "grams_committed", "type": "u64" }
+      ]
+    },
+    {
+      "name": "mint_tokens",
+      "discriminator": [59, 132, 24, 246, 122, 39, 8, 243],
+      "accounts": [
+        { "name": "authority", "signer": true },
+        { "name": "mint", "writable": true },
+        { "name": "config", "pda": { "seeds": [{ "kind": "const", "value": [99, 111, 110, 102, 105, 103] }, { "kind": "account", "path": "mint" }] } },
+        { "name": "reserve", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [114, 101, 115, 101, 114, 118, 101] }, { "kind": "account", "path": "mint" }] } },
+        { "name": "mint_authority", "pda": { "seeds": [{ "kind": "const", "value": [109, 105, 110, 116, 45, 97, 117, 116, 104, 111, 114, 105, 116, 121] }, { "kind": "account", "path": "mint" }] } },
+        { "name": "destination", "writable": true },
+        { "name": "token_program" }
+      ],
+      "args": [{ "name": "amount", "type": "u64" }]
+    },
+    {
+      "name": "record_redemption",
+      "discriminator": [227, 112, 61, 122, 108, 81, 36, 168],
+      "accounts": [
+        { "name": "authority", "signer": true },
+        { "name": "config", "pda": { "seeds": [{ "kind": "const", "value": [99, 111, 110, 102, 105, 103] }, { "kind": "account", "path": "reserve.mint", "account": "Reserve" }] } },
+        { "name": "reserve", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [114, 101, 115, 101, 114, 118, 101] }, { "kind": "account", "path": "reserve.mint", "account": "Reserve" }] } }
+      ],
+      "args": [{ "name": "amount_burned", "type": "u64" }]
+    },
+    {
+      "name": "revoke_wallet",
+      "discriminator": [246, 86, 181, 52, 10, 131, 187, 223],
+      "accounts": [
+        { "name": "payer", "writable": true, "signer": true },
+        { "name": "authority", "signer": true },
+        { "name": "config", "pda": { "seeds": [{ "kind": "const", "value": [99, 111, 110, 102, 105, 103] }, { "kind": "account", "path": "config.mint", "account": "Config" }] } },
+        { "name": "owner" },
+        { "name": "allowlist", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [97, 108, 108, 111, 119] }, { "kind": "account", "path": "config.mint", "account": "Config" }, { "kind": "account", "path": "owner" }] } },
+        { "name": "velocity", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [118, 101, 108] }, { "kind": "account", "path": "config.mint", "account": "Config" }, { "kind": "account", "path": "owner" }] } },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": []
+    },
+    {
+      "name": "transfer_hook",
+      "discriminator": [220, 57, 220, 152, 126, 125, 97, 168],
+      "accounts": [
+        { "name": "source_token" },
+        { "name": "mint" },
+        { "name": "destination_token" },
+        { "name": "owner" },
+        { "name": "extra_account_meta_list", "pda": { "seeds": [{ "kind": "const", "value": [101, 120, 116, 114, 97, 45, 97, 99, 99, 111, 117, 110, 116, 45, 109, 101, 116, 97, 115] }, { "kind": "account", "path": "mint" }] } },
+        { "name": "source_allowlist", "pda": { "seeds": [{ "kind": "const", "value": [97, 108, 108, 111, 119] }, { "kind": "account", "path": "mint" }, { "kind": "account", "path": "owner" }] } },
+        { "name": "destination_allowlist", "pda": { "seeds": [{ "kind": "const", "value": [97, 108, 108, 111, 119] }, { "kind": "account", "path": "mint" }, { "kind": "account", "path": "destination_token.owner" }] } },
+        { "name": "source_velocity", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [118, 101, 108] }, { "kind": "account", "path": "mint" }, { "kind": "account", "path": "owner" }] } },
+        { "name": "config", "pda": { "seeds": [{ "kind": "const", "value": [99, 111, 110, 102, 105, 103] }, { "kind": "account", "path": "mint" }] } }
+      ],
+      "args": [{ "name": "amount", "type": "u64" }]
+    },
+    {
+      "name": "update_reserve",
+      "discriminator": [46, 250, 249, 240, 166, 54, 22, 86],
+      "accounts": [
+        { "name": "authority", "signer": true },
+        { "name": "config", "pda": { "seeds": [{ "kind": "const", "value": [99, 111, 110, 102, 105, 103] }, { "kind": "account", "path": "reserve.mint", "account": "Reserve" }] } },
+        { "name": "reserve", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [114, 101, 115, 101, 114, 118, 101] }, { "kind": "account", "path": "reserve.mint", "account": "Reserve" }] } }
+      ],
+      "args": [{ "name": "additional_grams", "type": "u64" }]
+    }
+  ],
+  "accounts": [
+    { "name": "Allowlist", "discriminator": [188, 77, 210, 114, 13, 206, 20, 47] },
+    { "name": "Config", "discriminator": [155, 12, 170, 224, 30, 250, 204, 130] },
+    { "name": "Reserve", "discriminator": [43, 242, 204, 202, 26, 247, 59, 127] },
+    { "name": "Velocity", "discriminator": [137, 10, 3, 249, 178, 3, 222, 248] }
+  ],
+  "errors": [
+    { "code": 6000, "name": "NotVerified", "msg": "Wallet is not KYC verified" },
+    { "code": 6001, "name": "Unauthorized", "msg": "Not authorized for this action" },
+    { "code": 6002, "name": "CapExceeded", "msg": "Transfer exceeds the per-user cap" },
+    { "code": 6003, "name": "ReserveExceeded", "msg": "Mint amount exceeds committed physical reserve" },
+    { "code": 6004, "name": "MathOverflow", "msg": "Math overflow" }
+  ],
+  "types": [
+    { "name": "Allowlist", "type": { "kind": "struct", "fields": [{ "name": "mint", "type": "pubkey" }, { "name": "owner", "type": "pubkey" }, { "name": "is_verified", "type": "bool" }, { "name": "bump", "type": "u8" }] } },
+    { "name": "Config", "type": { "kind": "struct", "fields": [{ "name": "mint", "type": "pubkey" }, { "name": "compliance_authority", "type": "pubkey" }, { "name": "permanent_delegate", "type": "pubkey" }, { "name": "per_tx_cap", "type": "u64" }, { "name": "bump", "type": "u8" }, { "name": "mint_authority_bump", "type": "u8" }] } },
+    { "name": "Reserve", "type": { "kind": "struct", "fields": [{ "name": "mint", "type": "pubkey" }, { "name": "lot_id", "type": "u64" }, { "name": "assay_ref", "type": { "array": ["u8", 32] } }, { "name": "grams_committed", "type": "u64" }, { "name": "grams_issued", "type": "u64" }, { "name": "bump", "type": "u8" }] } },
+    { "name": "Velocity", "type": { "kind": "struct", "fields": [{ "name": "window_start", "type": "i64" }, { "name": "amount_in_window", "type": "u64" }] } }
+  ]
+}
