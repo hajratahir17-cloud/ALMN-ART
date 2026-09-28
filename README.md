@@ -1,91 +1,95 @@
 # Aluminium ART (ALAL)
 
-A reserve-backed, KYC-gated digital token representing physical aluminium
-inventory, built on Solana Token-2022 with a custom Transfer Hook. Every
-ALAL token in circulation is backed 1:1 by grams of physical aluminium
-held in a verified reserve, and every transfer is gated by on-chain KYC
-verification, per-transaction caps, and a rolling 24-hour velocity limit.
+**What this is:** a digital token that represents real, physical aluminium. Every token in circulation is backed by an equal amount of aluminium sitting in a verified storage facility - the system will not let more tokens exist than there is metal to back them. Only people who have passed identity verification (KYC) can hold or send the tokens, and a compliance team has a way to legally seize tokens from a wallet if required by law - for example, in response to a court order or a sanctions match.
 
-This repository is the evidence base for PVARA compliance review: the
-on-chain program, its test suite, a live devnet deployment, a working
-frontend, and a reproducible evidence bundle proving the system's core
-guarantees hold under real conditions.
+It's built on Solana, a public blockchain, using a token format called Token-2022 that lets us attach custom rules (like the identity checks) directly to the token itself.
 
-## What this system guarantees
+This repository holds everything needed to review and verify the system: the code, its test results, a live working demo, and a folder of hard evidence proving the rules actually work - not just claims about them.
 
-- **Reserve-gated supply**: tokens can only be minted up to the amount of
-  physical aluminium committed to the reserve (`grams_issued <=
-  grams_committed`, enforced on every mint, see `evidence/invariant-report.txt`
-  for a real run confirming this held at every step).
-- **KYC-gated transfers**: both sender and receiver must be verified
-  wallets, or the transfer is rejected by the Transfer Hook before it can
-  execute (see `tests/01-deny-path.ts`).
-- **Spending limits**: every wallet has a per-transaction cap and a
-  rolling 24-hour velocity limit, enforced inside the same hook
-  (`tests/02-caps.ts`).
-- **Compliance recall**: a Permanent Delegate (intended to be a Squads
-  multisig, never a single signer) can seize tokens from any wallet
-  independent of its KYC status, for legally authorized recalls -
-  documented in detail, including two non-obvious operational
-  prerequisites discovered through direct testing, in `RECALL.md`.
+## The four guarantees this system makes
 
-## Repository layout
+1. **You cannot create more tokens than there is aluminium to back them.**
+   Every time new tokens would be created, the system checks the physical
+   reserve first and refuses if there isn't enough backing. Proven in
+   `evidence/invariant-report.txt` - a real run where this check held at
+   every single step.
 
-| Path | What it is |
+2. **Only verified people can send or receive tokens.**
+   If either the sender or the receiver hasn't passed identity
+   verification, the transfer is blocked automatically, before it can
+   complete. Proven in `tests/01-deny-path.ts`.
+
+3. **There are spending limits.**
+   Every wallet has a maximum amount it can send in one transaction, and a
+   rolling 24-hour limit on top of that. Proven in `tests/02-caps.ts`.
+
+4. **Compliance can recall tokens when legally required.**
+   A designated authority (intended to be a group of trusted signers
+   using a multi-signature wallet, never a single person) can move tokens
+   out of any wallet for legally authorized reasons - independent of
+   that wallet's normal permissions. The full procedure, including two
+   easy-to-miss setup steps we discovered by actually testing it, is
+   written up in `RECALL.md`.
+
+## What's in this repository
+
+| Folder / File | What it is, in plain terms |
 |---|---|
-| `programs/aluminium-art/src/lib.rs` | The Anchor program: mint lifecycle, KYC allowlist, reserve accounting, and the Transfer Hook logic |
-| `tests/` | The test suite - deny-path, caps/velocity, reserve invariant, and authority/recall tests, all passing in CI |
-| `app/` | The Next.js frontend - Balance, Transfer, and Proof of Reserve screens, wired to live devnet data |
-| `scripts/evidence.ts` | Runs the full lifecycle against devnet and writes the evidence bundle below |
-| `scripts/create_aluminium_mint.ts` | Reference script for creating a new mint with the correct Token-2022 extensions |
-| `scripts/seed.ts` | Seeds demo wallets and a demo mint for manual testing/demoing the frontend |
-| `evidence/` | Generated evidence bundle (see below) - not hand-written, produced by `scripts/evidence.ts` |
-| `DEPLOYMENTS.md` | Live deployment addresses and what's been verified against them |
-| `RECALL.md` | The compliance recall procedure, including pitfalls found via direct testing |
-| `ARCHITECTURE.md` | How the pieces fit together and why the design is shaped the way it is |
+| `programs/aluminium-art/src/lib.rs` | The actual program (smart contract) that enforces all the rules above. This is the code that runs on the blockchain. |
+| `tests/` | Automated tests. Each one tries to break a specific rule and checks that the system correctly refuses. |
+| `app/` | The web app - the screens a real user would see: their balance, a transfer screen, and a public "proof of reserve" page. |
+| `scripts/evidence.ts` | A script that runs the entire system end-to-end on the live network and writes out proof of what happened. |
+| `scripts/create_aluminium_mint.ts` | A reference script showing how to set up a new token from scratch with the correct settings. |
+| `scripts/seed.ts` | Creates a few test wallets and test tokens so the web app has something to show during a demo. |
+| `evidence/` | The actual proof: real transaction records, logs, and checks - generated by `scripts/evidence.ts`, not written by hand. |
+| `DEPLOYMENTS.md` | Where the program is currently live, and what's been checked against that live version. |
+| `RECALL.md` | Step-by-step guide to how a compliance recall works, including mistakes we ran into and fixed. |
+| `ARCHITECTURE.md` | A deeper explanation of how the pieces connect and why certain design decisions were made. |
 
-## The evidence bundle
+## The evidence folder, explained simply
 
-`evidence/` is generated by running `scripts/evidence.ts` against a live
-cluster. It is not sample data - every file is produced from a real,
-19-step run against devnet that mints tokens, denies invalid transfers,
-enforces caps, revokes a wallet, and performs a full compliance recall
-(thaw -> transfer -> freeze), all in one pass.
+Anyone can claim their system works. This folder is the difference between
+a claim and proof. `scripts/evidence.ts` runs a real, 19-step scenario
+against the live network - creating a token, verifying test wallets,
+minting tokens, trying (and correctly failing) a few forbidden actions,
+transferring tokens between verified wallets, revoking a wallet, and
+performing a full compliance recall. Every single step is recorded.
 
-- **`lifecycle.json`** - every step: name, expected outcome, actual
-  outcome, transaction signature, and the reserve's `grams_issued` /
-  `grams_committed` state at that point. `allStepsAsExpected: true` means
-  every single step behaved exactly as the deny-path/allow-path design
-  intends - no step is hand-picked or skipped.
-- **`program-logs.txt`** - the raw on-chain program logs for every
-  transaction in the run, straight from `getTransaction`.
-- **`invariant-report.txt`** - `grams_issued <= grams_committed` checked
-  at every step, with the actual values shown, not just a pass/fail flag.
-- **`verify-hash.txt`** - the program's on-chain `ProgramData` account
-  (the actual deployed executable, not the thin Program-account pointer)
-  hashed with SHA-256, alongside the source git commit the run was
-  generated from, so the deployed bytecode and the reviewed source can be
-  independently correlated.
+- **`lifecycle.json`** - a log of every step: what we expected to happen,
+  what actually happened, and the real transaction ID so anyone can look
+  it up on a public blockchain explorer and see it for themselves.
+- **`program-logs.txt`** - the raw text output the blockchain itself
+  produced while running each step.
+- **`invariant-report.txt`** - confirms, with real numbers, that the
+  token supply never exceeded the physical backing, at any point during
+  the run.
+- **`verify-hash.txt`** - a fingerprint (hash) of the exact code running
+  live on the blockchain, plus which version of the code in this
+  repository it matches. This lets someone independently confirm that
+  the code they're reading here is really what's running - not a
+  different, unreviewed version.
 
-To regenerate it yourself:
+To generate a fresh copy of this evidence yourself:
 
 ```bash
 npx tsc scripts/evidence.ts --outDir dist --module commonjs --target es2020 --esModuleInterop --skipLibCheck --resolveJsonModule
 ANCHOR_PROVIDER_URL=https://api.devnet.solana.com ANCHOR_WALLET=~/.config/solana/id.json node dist/evidence.js
 ```
 
-Each run creates a fresh mint and wallets, so it costs a small amount of
-devnet SOL (roughly 0.04 SOL) and takes a few minutes.
+This creates a brand new test token and test wallets each time it runs,
+so it costs a very small amount of test-network currency (not real
+money) and takes a few minutes.
 
-## Running the test suite
+## Running the automated tests
 
 ```bash
 npx ts-mocha -t 60000 tests/01-deny-path.ts tests/02-caps.ts tests/03-reserve-invariant.ts tests/04-authority.ts
 ```
 
-All four suites pass in CI on every push (see `.github/workflows/ci.yml`).
+These run automatically on every code change (see
+`.github/workflows/ci.yml`) and all currently pass.
 
-## Running the frontend
+## Running the web app
 
 ```bash
 cd app
@@ -94,14 +98,13 @@ npm run build
 npm start
 ```
 
-Requires `NEXT_PUBLIC_RPC_ENDPOINT` set in `app/.env.local` to a devnet
-RPC endpoint, and the mint/PDA addresses in `app/lib/constants.ts` to
-match a deployment (see `DEPLOYMENTS.md` for the current live devnet
-addresses, or run `scripts/seed.ts` against your own deployment to
-generate a fresh demo mint).
+You'll need to point it at a live network (see `app/.env.local`) and
+have the token/account addresses in `app/lib/constants.ts` match a real
+deployment - see `DEPLOYMENTS.md` for the current live addresses, or run
+`scripts/seed.ts` to create your own test deployment.
 
-## Live deployment
+## Where this is currently live
 
-See `DEPLOYMENTS.md` for the current devnet program ID, upgrade
-authority, and what's been verified against it.
+See `DEPLOYMENTS.md` for the exact address of the live program and what
+has been verified against it.
 

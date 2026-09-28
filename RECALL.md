@@ -1,22 +1,20 @@
-# Compliance Recall Procedure
+# How a Compliance Recall Works
 
-This document describes how the Permanent Delegate performs a compliance
-recall - a legally authorized seizure of tokens from a wallet, independent
-of that wallet's KYC/verification status.
+**In one sentence:** this is how a compliance team can legally take tokens back from a wallet - for example, if a court order or sanctions match requires it - even if that wallet's normal permissions have already been switched off.
 
-## Why this exists
+## Why a normal transfer rule wouldn't work here
 
-Normal transfers are blocked unless both the sender and receiver are
-KYC-verified (see `transfer_hook` in `programs/aluminium-art/src/lib.rs`).
-A compliance recall needs to work in exactly the cases where a normal
-transfer wouldn't - for example, pulling tokens out of a wallet that has
-just been revoked for a compliance breach. If the recall itself were
-subject to the same KYC check, it could never fire in the cases that
-actually need it.
+Normally, both the sender and the receiver of a transfer have to be
+identity-verified, or the transfer is blocked (see `transfer_hook` in
+`programs/aluminium-art/src/lib.rs`). But a compliance recall needs to
+work in exactly the situation where that rule would get in the way - for
+example, pulling tokens out of a wallet the moment it's been flagged and
+shut off. If the recall itself had to obey the same identity check, it
+could never actually run when it's needed most.
 
-To solve this, `transfer_hook` checks whether the transfer's signer
-(`owner`) matches `config.permanent_delegate` and, if so, skips every
-other check (KYC, per-tx cap, velocity window) entirely:
+So the code has a special first check: if the person signing the
+transfer is the designated recall authority, every other check is
+skipped entirely.
 
 ```rust
 if accounts.owner.key() == config.permanent_delegate {
@@ -25,74 +23,64 @@ if accounts.owner.key() == config.permanent_delegate {
 }
 ```
 
-The Permanent Delegate is set once, in `initialize_config`, and should be
-the Squads multisig - never a single signer - so no one person can
-unilaterally recall funds.
+This authority is set once, when the system is configured, and is meant
+to be a multi-signature wallet - several trusted people who all have to
+agree - never a single person acting alone.
 
-## Two separate "Permanent Delegate" concepts that must match
+## A mistake we found: two settings that both need to say the same thing
 
-There are actually two independent things named "Permanent Delegate" in
-this system, and they must be set to the exact same public key or a
-recall silently cannot work:
+There turn out to be two separate places that both control "who can do a
+recall," and they have to be set to the exact same key, or recalls
+silently fail:
 
-1. **`config.permanent_delegate`** - our own Anchor program's field, set
-   via `initialize_config`. `transfer_hook` only checks the transfer's
-   signer against this value to decide whether to bypass KYC/cap/velocity.
-2. **The mint's native Token-2022 `PermanentDelegate` extension** - set
-   once, at mint creation, via `createInitializePermanentDelegateInstruction`.
-   This is what actually grants that key authority to move tokens out of
-   *any* token account for this mint, independent of our program entirely.
+1. **Our own program's setting** (`config.permanent_delegate`) - this is
+   what our code checks to decide whether to skip the normal rules.
+2. **A separate, built-in Token-2022 setting** - this is what the
+   underlying Solana token standard checks to decide whether that key is
+   actually *allowed* to move someone else's tokens at all, completely
+   independent of our own program.
 
-Our program's bypass check (#1) has no bearing on whether Token-2022
-itself (#2) will actually let the transfer through. If these two values
-diverge - for example, if `create_aluminium_mint.ts` is run with the
-native extension pointed at the issuer wallet while `initialize_config`
-is called with a different, dedicated compliance keypair - the delegate
-passes our program's check but Token-2022 rejects the `TransferChecked`
-instruction outright, because the signer has no real authority over the
-account. The recall fails, and the failure looks identical to any other
-`TransferChecked` rejection - there is no indication anywhere that this
-mismatch, rather than a frozen account or bad instruction, was the cause.
+Our program only controls #1. If #2 is set to a different key, the
+recall authority passes our program's check but gets rejected by the
+token standard itself - and the error message gives no hint that this
+mismatch was the reason. It looks identical to any other failed
+transfer.
 
-This is easy to miss precisely because it goes unnoticed whenever a
-single wallet plays both the issuer/compliance-authority role and the
-permanent-delegate role during local testing (they're the same key, so
-the mismatch can't occur) - it only surfaces once the permanent delegate
-is genuinely a separate key, which is exactly the production setup this
-whole system is meant for. Confirmed by direct testing
-(`scripts/evidence.ts`): using a dedicated delegate keypair reproduced
-this exact failure on devnet, and fixing `create_aluminium_mint.ts` to
-wire the same keypair into both places resolved it.
+**Why this was easy to miss:** during earlier testing, the same test
+wallet was accidentally used for both roles, so the mismatch could never
+happen - both settings pointed at the same key by coincidence, not by
+design. It only showed up once we tested with a genuinely separate
+recall-authority wallet, which is exactly how it's meant to be set up in
+real use. We confirmed this by testing it directly, then fixed the setup
+script (`create_aluminium_mint.ts`) so both settings are always wired to
+the same key from the start.
 
-**When creating a mint, always pass the same key to both
-`createInitializePermanentDelegateInstruction` and the `permanent_delegate`
-argument of `initialize_config`.**
+**The rule going forward: whenever a new token is created, both of these
+settings must be given the exact same key.**
 
-## The recall sequence: thaw -> transfer -> freeze
+## The three steps of an actual recall: unfreeze, move, refreeze
 
-Token-2022's `DefaultAccountState` extension freezes every new token
-account by default (see `create_aluminium_mint.ts` /
-`initialize_extra_account_meta_list` setup). A frozen account can't be
-debited at all, including by the Permanent Delegate - Token-2022 enforces
-the freeze at the protocol level regardless of who's signing. So a recall
-is always three steps, in this order:
+Every new wallet starts out frozen by default - it has to be explicitly
+unlocked before it can hold or send tokens. A frozen wallet can't be
+debited by anyone, including the recall authority; Solana enforces that
+at the network level, no exceptions. So a recall is always three steps,
+in this exact order:
 
-### 1. Thaw the target account
+### Step 1: Unfreeze the target wallet
 
 ```bash
-spl-token thaw <TOKEN_ACCOUNT> --owner <PERMANENT_DELEGATE_KEYPAIR_OR_MULTISIG> \
+spl-token thaw <TOKEN_ACCOUNT> --owner <RECALL_AUTHORITY> \
   --url devnet --program-2022
 ```
 
-The freeze authority (set at mint creation, `issuer.publicKey` in
-`create_aluminium_mint.ts`) must sign this. In production this should
-also route through the Squads multisig.
+Whoever holds the "freeze authority" (set when the token was first
+created) has to approve this step. In real use, this should also require
+multiple people to sign off, not one person alone.
 
-### 2. Transfer the tokens out, signed by the Permanent Delegate
+### Step 2: Move the tokens out, signed by the recall authority
 
-This is a normal `TransferChecked` (with transfer-hook account
-resolution), but signed by the Permanent Delegate's key instead of the
-account owner's:
+This looks like an ordinary transfer, except it's signed by the recall
+authority's key instead of the wallet owner's key:
 
 ```ts
 const ix = await createTransferCheckedWithTransferHookInstruction(
@@ -109,35 +97,34 @@ const ix = await createTransferCheckedWithTransferHookInstruction(
 );
 ```
 
-Because `owner.key() == config.permanent_delegate` inside `transfer_hook`,
-this succeeds even though the target wallet may be unverified, revoked,
-or over its normal velocity cap.
+Because the signer matches the recall authority, this goes through even
+if the target wallet is unverified, has been revoked, or is over its
+normal spending limit.
 
-### 3. Re-freeze the account
+### Step 3: Refreeze the wallet
 
 ```bash
 spl-token freeze <TOKEN_ACCOUNT> --owner <FREEZE_AUTHORITY> \
   --url devnet --program-2022
 ```
 
-Re-freezing afterward restores the default-deny state, so the wallet
-can't receive or send anything further until compliance explicitly
-re-verifies and re-thaws it.
+This puts the wallet back into its default locked state, so it can't
+send or receive anything else until compliance deliberately re-verifies
+and re-unlocks it.
 
-## When to use this
+## When this gets used
 
-- A wallet is revoked (`revoke_wallet`) for a compliance breach and its
-  existing balance needs to be pulled back.
-- A legal order (subpoena, court order, sanctions match) requires seizing
-  tokens from a specific wallet.
-- Redemption processing where tokens need to move from a user's wallet to
-  the burn/redemption flow outside the user's own signature.
+- A wallet has been shut off for a compliance issue, and its existing
+  balance needs to be pulled back.
+- A legal order - a subpoena, a court order, a sanctions match - requires
+  seizing tokens from a specific wallet.
+- Processing a redemption where tokens need to move out of a user's
+  wallet into the burn/redemption process, without needing that user's
+  own signature.
 
-## One-time setup requirement, discovered via `tests/04-authority.ts`
+## Two setup steps that are easy to forget
 
-Before the Permanent Delegate can ever successfully recall anything, its
-own wallet must be run through `add_verified_wallet` once, exactly like a
-normal user:
+**1. The recall authority's own wallet has to be verified once, in advance.**
 
 ```ts
 await program.methods.addVerifiedWallet()
@@ -145,50 +132,41 @@ await program.methods.addVerifiedWallet()
   .rpc();
 ```
 
-This is **not** real KYC for the delegate - its `is_verified` flag is
-never actually read during a recall (the bypass in `transfer_hook_logic`
-returns before reaching that check). It's a structural requirement: when
-the delegate signs a transfer, Token-2022 places the delegate's own
-pubkey at the "owner" position in the hook's account list (not the token
-account's real owner) - and `source_allowlist`/`source_velocity` are
-derived from that same position. Anchor requires those accounts to exist
-and deserialize correctly *before* the handler runs at all, regardless of
-whether the bypass logic will ever read them. Skip this step and the
-first real recall attempt fails with `AccountNotInitialized`, not a
-silent bypass.
+This is *not* real identity verification for the recall authority - its
+verified status is never actually checked during a recall (the bypass
+happens before that check would even run). It's a technical requirement:
+the code needs certain records to already exist for the recall
+authority, even though it never reads them during an actual recall.
+Skip this step, and the very first real recall attempt fails with a
+generic "account not initialized" error - not a helpful explanation, and
+not a security problem either, just a confusing dead end.
 
-**The same requirement applies to the recall destination.** Confirmed by
-direct testing (`scripts/debug_recall.ts`, then `scripts/evidence.ts`):
-the account list Anchor validates for `transfer_hook` also includes
-`destination_allowlist`/`destination_velocity`, derived from whatever
-account is on the *receiving* end of the recall transfer (your custody
-or treasury wallet). These must exist too, or the recall fails with the
-exact same `AccountNotInitialized` error - on `destination_allowlist`
-this time, not `source_allowlist`. In practice this means: **run
-`add_verified_wallet` once for your recall/custody destination as well**,
-before the first recall, exactly as you would for the delegate itself.
-This is usually a non-issue in a real deployment (a custody/treasury
-wallet would typically already be verified as part of normal setup
-anyway), but it is easy to miss when testing with a fresh throwaway
-destination address, and the resulting error gives no hint that the
-*destination* - rather than the source, the delegate, or the freeze
-state - is what's missing.
+**2. The wallet receiving the recalled tokens also has to be verified once, in advance.**
 
-This is a known design gap, not a security issue (nothing is bypassed
-that shouldn't be) - just an easy-to-miss operational prerequisite.
-Fixing it properly (e.g. a dedicated delegate-only instruction path that
-doesn't require these accounts at all) is a good candidate for hardening
-before mainnet, but isn't required for correctness today.
+We only found this by testing an actual recall end-to-end: the same
+technical requirement above also applies to whatever wallet is
+*receiving* the recalled tokens (your custody or treasury wallet), not
+just the recall authority itself. Skip this step and you get the exact
+same confusing error, just for the receiving side instead. In a real
+deployment this usually isn't an issue, since a custody wallet would
+normally already be verified as part of normal setup - but it's very
+easy to trip over while testing with a brand-new, throwaway wallet, and
+the error gives no hint that the *receiving* wallet is what's missing.
 
-## What this does NOT bypass
+Neither of these is a security problem - nothing is being bypassed that
+shouldn't be. They're just two non-obvious setup steps that are easy to
+miss, and worth simplifying before this goes into real production use.
 
-- The freeze itself (Step 1 is mandatory if the target account is
-  frozen - which, by default, every account is).
-- Reserve accounting - a recall moves existing tokens, it does not mint
-  new ones, so `Reserve.grams_issued` is unaffected.
-- The requirement that `config.permanent_delegate` itself only be
-  changed via re-running `initialize_config` under the compliance
-  authority's control (there is currently no separate "update delegate"
-  instruction - this is worth adding before mainnet if the delegate
-  needs to rotate without redeploying).
+## What a recall does NOT get around
+
+- **The freeze step is still required** if the wallet is currently
+  frozen - which, by default, every wallet is.
+- **It doesn't affect the reserve count.** A recall just moves existing
+  tokens around; it doesn't create new ones, so the "how much aluminium
+  backs this" number is unaffected.
+- **Changing who the recall authority is still requires reconfiguring
+  the whole system** under the compliance authority's control - there's
+  currently no separate, simpler way to just swap out that one key. This
+  would be worth adding before this goes live for real, in case the
+  recall authority ever needs to change without redeploying everything.
 

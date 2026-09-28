@@ -1,137 +1,124 @@
-# Architecture
+# How This System Is Built
 
-How Aluminium ART's pieces fit together, and why the design is shaped
-the way it is.
+This explains how the pieces fit together, and why certain design
+decisions were made - written so both a technical reviewer and someone
+without a programming background can follow it.
 
-## The core problem
+## The problem this solves
 
-A token that claims to be backed by physical aluminium needs three
-things a plain SPL token can't give you:
+A token that claims to represent real aluminium needs three things an
+ordinary digital token doesn't have by default:
 
-1. A hard limit on supply tied to something outside the chain (the
-   physical reserve) - not just a mint authority's good intentions.
-2. A way to restrict who can hold and transfer the token, without
-   building a whole separate permissioning system.
-3. A way for compliance to seize tokens from a specific wallet when
-   legally required, even when that wallet is uncooperative or its
-   normal transfer permissions have been revoked.
+1. **A hard limit on how many tokens can exist**, tied to something real
+   in the physical world - not just a promise from whoever controls the
+   system.
+2. **A way to restrict who can hold the token** to people who have
+   actually passed identity checks, without building an entirely
+   separate system to do it.
+3. **A way for a compliance authority to recover tokens from a specific
+   wallet** when legally required - even if that wallet's normal
+   permissions have already been shut off.
 
-Token-2022's extensions - specifically **Transfer Hook** and **Permanent
-Delegate** - make all three possible without forking the token program
-itself. The `aluminium-art` Anchor program is the logic that sits behind
-those extension points.
+Solana's Token-2022 standard has optional add-on features ("extensions")
+that make all three possible without having to build a token system from
+scratch. Two matter most here: **Transfer Hook** (lets us run our own
+checks on every transfer) and **Permanent Delegate** (lets a designated
+authority move tokens out of any wallet). The `aluminium-art` program is
+the custom logic that sits behind those two features.
 
-## On-chain accounts
+## The pieces of data the system keeps track of
 
-| Account | Seeds | Purpose |
+| What it's called | What it stores | In plain terms |
 |---|---|---|
-| `Config` | `["config", mint]` | Compliance authority, Permanent Delegate pubkey, per-transaction cap |
-| `Reserve` | `["reserve", mint]` | `grams_committed` (physical backing), `grams_issued` (tokens minted), lot ID, assay reference |
-| `Allowlist` | `["allow", mint, owner]` | One per wallet: whether that wallet is KYC-verified |
-| `Velocity` | `["vel", mint, owner]` | One per wallet: rolling 24h window start + amount transferred in that window |
-| Mint authority PDA | `["mint-authority", mint]` | Holds the mint's `MintTokens` authority - no wallet can mint directly |
-| Extra Account Meta List | `["extra-account-metas", mint]` | Token-2022's standard Transfer Hook account-resolution list |
+| `Config` | The compliance authority, the recall authority, and the per-transaction spending limit | The "settings" for the whole system |
+| `Reserve` | How much aluminium is committed as backing, and how many tokens have been issued so far | The scale that keeps supply honest |
+| `Allowlist` | One per wallet - whether that wallet passed identity verification | The KYC record for each user |
+| `Velocity` | One per wallet - how much they've sent in the current 24-hour window | The spending-limit tracker for each user |
 
-Every account is scoped per-mint (seeded by `mint`), so the same program
-can back multiple independent token deployments without collision.
+Every one of these is tied to a specific token deployment, so the same
+program code could run multiple independent tokens (aluminium, or
+something else entirely) without them interfering with each other.
 
-## Why the mint authority is a PDA, not a wallet
+## Why only the program - not a person - can create new tokens
 
-If a wallet held mint authority, the reserve check could always be
-bypassed by minting directly through the SPL Token program, skipping our
-program entirely. Handing mint authority to a PDA that only our program
-can sign for means `mint_tokens` (and its `grams_issued <=
-grams_committed` check) is the *only* path new tokens can ever take.
+If a person or company wallet held the power to create new tokens
+directly, the reserve check could simply be skipped by minting through
+the ordinary token program instead of going through our rules. To
+prevent that, the power to create new tokens is held by the program
+itself (specifically, an address the program controls, not any person's
+wallet). That means the reserve check is not optional - it is the *only*
+door through which new tokens can be created.
 
-## The Transfer Hook: deny-by-default
+## What happens on every single transfer
 
-Token-2022 calls `transfer_hook` on every transfer. The logic:
+Every time someone tries to send tokens, this logic runs automatically,
+before the transfer can complete:
 
 ```
-if signer == config.permanent_delegate:
-    skip every other check   # compliance recall
-else:
-    require source wallet is KYC-verified
-    require destination wallet is KYC-verified
-    require amount <= per_tx_cap
-    require amount + velocity_window_total <= implied daily limit
+If the sender is the designated compliance/recall authority:
+    allow it immediately, skip every other check (this is the recall path)
+Otherwise:
+    require the sender to be identity-verified
+    require the receiver to be identity-verified
+    require the amount to be within the per-transaction limit
+    require the amount to be within the rolling 24-hour limit
 ```
 
-New token accounts default to **frozen** (`DefaultAccountState` extension)
-so a wallet must be explicitly thawed and verified before it can hold
-tokens at all - the system is deny-by-default, not allow-by-default with
-exceptions bolted on.
+New wallets are frozen by default the moment they're created - a wallet
+has to be explicitly unlocked and verified before it can hold or send
+anything at all. The system defaults to "no," not "yes unless."
 
-### Why the Permanent Delegate bypass has to come first
+### Why the compliance bypass has to run first, not last
 
-If the delegate's recall transfer were subject to the same KYC check as
-everyone else, it could never fire in the exact situations it exists
-for - pulling tokens out of a wallet that was *just revoked* for a
-compliance breach. The bypass is structurally first in the function, not
-a special case handled after.
+If a compliance recall had to pass the same identity checks as everyone
+else, it could never actually work in the situation it exists for -
+pulling tokens out of a wallet that has *just* been flagged and shut off
+for a compliance problem. So that check is deliberately the very first
+thing that runs, not a special case bolted on afterward.
 
-### Two independent "Permanent Delegate" concepts
+### A mistake we found and fixed: two different "authorities" that must match
 
-This tripped up the evidence-generation run directly (see `RECALL.md` for
-the full story): `config.permanent_delegate` (our program's own field)
-and the mint's *native* Token-2022 `PermanentDelegate` extension
-authority are two separate things that happen to need the same value.
-Our program only checks the former; Token-2022 itself enforces the
-latter. Get them out of sync and the delegate passes our check but
-Token-2022 rejects the transfer anyway - the recall silently cannot work,
-with no clear signal as to why. Both `create_aluminium_mint.ts` and
-`scripts/evidence.ts` now wire the same keypair into both places.
+There turned out to be two separate things both informally called "the
+Permanent Delegate" in this system - our own program's setting, and a
+separate native setting built into the Token-2022 standard itself. Both
+need to point at the exact same key. If they don't, the recall passes
+our program's own check but gets silently rejected by the underlying
+token standard anyway, with no obvious explanation why. We found this by
+actually testing a real recall with genuinely separate keys (instead of
+reusing the same test wallet for both roles, which had been accidentally
+hiding the problem). Full details and the fix are in `RECALL.md`.
 
-## Self-CPI cannot work here, and why `fallback` exists instead
+## The web app
 
-An earlier version of this program tried to have the mint's main
-`declare_id!` program invoke itself via CPI from inside the transfer hook
-dispatch. Solana's runtime does not reliably support a program invoking
-itself this way. The fix: `fallback()` builds the `TransferHook` context
-directly via `TransferHook::try_accounts()` and calls the hook logic as a
-plain function, no CPI back into the same program ID required. This is
-also why `TransferHook`'s account struct field order has to match the
-*actual* runtime-supplied CPI account order exactly (empirically
-determined via on-chain trace logging during development, not just
-whatever order seemed logical) - Anchor does not reorder accounts to
-match struct declaration order when accounts arrive via the Transfer
-Hook interface rather than a normal instruction call.
+The `app/` folder is a real, working website with three screens, all
+connected to live data on the blockchain (not sample/fake data):
 
-## Frontend
+- **Balance** - shows the connected wallet's real token balance and
+  whether it's verified, pulled directly from the blockchain.
+- **Transfer** - lets a verified user send tokens to another verified
+  wallet, shows their remaining daily limit, and translates any error
+  into a plain sentence instead of a technical error code.
+- **Proof of Reserve** - a public page, no wallet needed, showing how
+  many tokens exist versus how much aluminium backs them, so anyone can
+  independently check the numbers add up.
 
-`app/` is a Next.js app using `@solana/wallet-adapter-react` for real
-wallet connections (not a mock). All three screens read live on-chain
-state:
+## How this is tested
 
-- **Balance** - the connected wallet's token balance and KYC status,
-  fetched directly from its Associated Token Account and Allowlist PDA.
-- **Transfer** - builds and sends a real
-  `createTransferCheckedWithTransferHookInstruction`, shows the daily
-  velocity limit pulled from the wallet's `Velocity` account, and maps
-  every on-chain error to plain language via `lib/errors.ts` (see
-  `evidence/` and the CI test suite for proof that every error string
-  `errors.ts` matches is a string the program actually produces).
-- **Proof of Reserve** - read-only, no wallet required: `grams_issued`
-  vs `grams_committed` from the `Reserve` account, cross-checked against
-  the mint's actual on-chain circulating supply.
+Four separate automated test files, each focused on one guarantee:
 
-## Testing strategy
+- **Deny-path tests** - every way a transfer *should* fail (frozen
+  wallet, unverified wallet, revoked wallet, someone without permission
+  trying to verify others).
+- **Spending-limit tests** - the per-transaction and 24-hour limits,
+  including what happens when the 24-hour window rolls over.
+- **Reserve-math tests** - random sequences of minting and transferring,
+  checking the token supply never exceeds the backing, no matter what
+  order things happen in.
+- **Authority tests** - the full compliance recall process end-to-end,
+  and that no one can tamper with who holds which authority.
 
-Four test files, each targeting a distinct guarantee:
-
-- `01-deny-path.ts` - every way a transfer *should* fail (frozen
-  account, unverified wallet, revoked wallet, non-authority trying to
-  verify someone).
-- `02-caps.ts` - per-transaction cap and the 24h rolling velocity window,
-  including window rollover.
-- `03-reserve-invariant.ts` - randomized mint/transfer sequences,
-  asserting `grams_issued <= grams_committed` never breaks.
-- `04-authority.ts` - delegate recall end-to-end, and that tampering
-  with authority relationships is rejected.
-
-`scripts/evidence.ts` is a fifth, complementary layer: not a pass/fail
-test suite but a full, reproducible run against a live cluster that
-produces auditable artifacts (`evidence/`) - the difference between
-"the tests pass" and "here is proof, with transaction signatures and raw
-program logs, that the same guarantees hold on a real deployment."
+On top of the automated tests, `scripts/evidence.ts` is a separate,
+complementary check: not a pass/fail test, but a full real run against
+the live network that produces evidence anyone can inspect afterward -
+actual transaction records and logs, not just "the tests passed."
 

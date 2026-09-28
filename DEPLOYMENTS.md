@@ -1,34 +1,51 @@
-# Deployments
+# Where This Is Live
 
-## Devnet
+## Devnet (Solana's public test network - real network, fake money, safe for testing)
 
-- **Program ID:** `FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e`
+- **Program address:** `FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e`
+  This is the unique address of the deployed program on the blockchain -
+  think of it like a permanent web address, but for code running on
+  Solana.
 - **Upgrade authority:** `D34ETPwzMqyWvZ5xAERhd2ep1FEGtMgFwS7W5X8Q5CWZ`
-- **Deployed:** 2026-09-24
-- **Cluster:** `https://api.devnet.solana.com`
-- **Verify:**
+  The wallet allowed to publish updates to this program. In production
+  this should be a multi-signature wallet (multiple people required to
+  approve), not a single person's key.
+- **First deployed:** 2026-09-24
+- **To check this yourself:**
   ```
   solana program show FC1PDDpAGmfFwN8NP44soKd9oRAnRLdBb1D4Luaz2P3e --url devnet
   ```
+  Anyone with the free Solana command-line tool can run this and see the
+  program is really there, with no need to trust this document.
 
-### What's live at this deployment
+### What this live version actually does
 
-- Reserve-gated minting (`mint_tokens` checks `grams_issued <= grams_committed`)
-- Per-wallet KYC allowlist (`add_verified_wallet` / `revoke_wallet`)
-- Per-wallet rolling 24h velocity cap, enforced inside `transfer_hook`
-- Permanent Delegate bypass for compliance recalls
-- Transfer Hook wired into Token-2022 via `initialize_extra_account_meta_list`
+- Won't let more tokens be created than there's aluminium to back them
+- Keeps a per-wallet record of who has passed identity verification, and
+  lets that be turned on or off
+- Enforces a rolling 24-hour spending limit per wallet
+- Lets a designated compliance authority recall tokens from any wallet
+- Runs its own checks automatically on every single transfer
 
-### Verified working (localnet + devnet build, same source)
+### What's actually been verified against this live version
 
-- `scripts/evidence.ts` - full lifecycle script against devnet, all 19 steps pass as expected (see evidence/lifecycle.json)
-- `tests/01-deny-path.ts` - 4/4 named-error deny-path tests pass:
-  1. Legacy (non-checked) `Transfer` rejected outright
-  2. Frozen destination account rejected (`Account is frozen`)
-  3. Never-verified wallet rejected (`AccountNotInitialized` on its Allowlist PDA)
-  4. Non-authority `add_verified_wallet` rejected (`Unauthorized`); revoked wallet's next transfer rejected (`NotVerified`)
+- **`scripts/evidence.ts`** - a full real run covering the entire
+  system, 19 separate steps, every one behaved exactly as expected. The
+  proof (real transaction records) is saved in `evidence/lifecycle.json`.
+- **`tests/01-deny-path.ts`** - 4 out of 4 tests confirming the system
+  correctly *refuses* invalid actions:
+  1. An old-style transfer (bypassing our extra checks) gets rejected
+     outright
+  2. Sending to a frozen wallet gets rejected
+  3. Sending to a wallet that was never verified gets rejected
+  4. Someone without permission trying to verify a wallet gets rejected;
+     and once a wallet is un-verified, its next transfer gets rejected
+     too
 
-## Localnet
+## Localnet (a private test copy running only on a developer's own computer)
 
-Same program, redeployed continuously during development. No persistent
-address - re-deployed fresh each `solana-test-validator` session.
+Same program code, but redeployed fresh every time a developer starts a
+local test session - there's no single permanent address for this one,
+since it's rebuilt from scratch each time for quick local testing during
+development.
+
