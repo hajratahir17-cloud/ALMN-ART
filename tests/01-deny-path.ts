@@ -10,7 +10,7 @@
 //   walletC - thawed, but NEVER verified, so test 3 isolates the KYC
 //             check from the freeze check
 //
-// Setup mirrors create_aluminium_mint.ts + interact.ts exactly: create
+// Setup mirrors create_aluminium_mint.ts + evidence.ts exactly: create
 // the mint with the 4 extensions, hand mint authority to the PDA,
 // initialize_config, initialize_reserve, initialize_extra_account_meta_list,
 // then create + partially thaw ATAs before verifying wallets.

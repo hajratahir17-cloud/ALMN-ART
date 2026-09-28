@@ -21,7 +21,7 @@
 
 ### Verified working (localnet + devnet build, same source)
 
-- `scripts/interact.ts` - full lifecycle script, all steps pass as expected
+- `scripts/evidence.ts` - full lifecycle script against devnet, all 19 steps pass as expected (see evidence/lifecycle.json)
 - `tests/01-deny-path.ts` - 4/4 named-error deny-path tests pass:
   1. Legacy (non-checked) `Transfer` rejected outright
   2. Frozen destination account rejected (`Account is frozen`)
