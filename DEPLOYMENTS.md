@@ -41,6 +41,27 @@
   4. Someone without permission trying to verify a wallet gets rejected;
      and once a wallet is un-verified, its next transfer gets rejected
      too
+- **`tests/02-caps.ts`** - 3 out of 3 tests confirming the spending
+  limits work correctly:
+  1. A transfer of exactly the per-transaction limit succeeds
+  2. A single transfer one unit over that limit is rejected
+  3. Two transfers that individually fit the limit, but together exceed
+     it within the same 24-hour window, get rejected on the second one
+- **`tests/03-reserve-invariant.ts`** - 3 out of 3 tests confirming the
+  token supply can never exceed the physical backing:
+  1. Trying to create tokens with no reserve on record fails
+  2. Trying to create more tokens than the recorded reserve allows fails
+  3. The backing limit holds across 100 randomised mint / burn / transfer
+     operations run back-to-back, not just in a single simple case
+- **`tests/04-authority.ts`** - 3 out of 3 tests confirming the recall
+  process and account security work correctly:
+  1. A wallet's own owner cannot move its tokens once it's frozen and
+     revoked - only a real recall can
+  2. The recall authority successfully recovers tokens from that same
+     frozen, revoked wallet using the full unfreeze -> move -> refreeze
+     process
+  3. A transfer built with a substituted/tampered verification record is
+     rejected outright, not silently ignored
 
 ## Localnet (a private test copy running only on a developer's own computer)
 
