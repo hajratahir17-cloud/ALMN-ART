@@ -79,7 +79,7 @@ export default function BalanceTab() {
         <span className="font-mono text-8xl font-bold tracking-tight text-[#ffffff] sm:text-9xl tabular-nums">
           {loading && balance === null ? "..." : gramsToDisplay(balance ?? BigInt(0))}
         </span>
-        <span className="text-4xl font-bold text-[#ea580c] sm:text-5xl">g ALAL</span>
+        <span className="text-4xl font-bold text-[#c8ced3] sm:text-5xl">g ALAL</span>
       </div>
 
       {!hasAta && (
@@ -96,7 +96,7 @@ export default function BalanceTab() {
             Verified
           </span>
         ) : (
-          <span className="rounded-full border border-[#ea580c] bg-[#ea580c]/15 px-6 py-2 text-base font-bold text-[#ea580c] shadow-[0_0_10px_rgba(234,88,12,0.3)]">
+          <span className="rounded-full border border-[#c8ced3] bg-[#c8ced3]/15 px-6 py-2 text-base font-bold text-[#c8ced3] shadow-[0_0_10px_rgba(200,206,211,0.3)]">
             Verification Required
           </span>
         )}
@@ -104,7 +104,7 @@ export default function BalanceTab() {
 
       <div className="mt-12 border-t border-[#262626] pt-9">
         <div className="flex items-start sm:items-center gap-3 text-base">
-          <span className="mt-2 sm:mt-0 h-2.5 w-2.5 rounded-full bg-[#ea580c] shrink-0" />
+          <span className="mt-2 sm:mt-0 h-2.5 w-2.5 rounded-full bg-[#c8ced3] shrink-0" />
           <p className="leading-relaxed">
             <span className="font-bold text-[#ffffff]">Permanent Delegate Authority: </span>
             <span className="text-[#a3a3a3]">

@@ -10,9 +10,9 @@ export default function Dashboard() {
   const [tab, setTab] = useState<Tab>("balance");
 
   return (
-    <div className="relative min-h-screen bg-[#000000] text-[#ffffff] flex flex-col justify-between selection:bg-[#ea580c]/30 selection:text-[#ea580c]">
+    <div className="relative min-h-screen bg-[#000000] text-[#ffffff] flex flex-col justify-between selection:bg-[#c8ced3]/30 selection:text-[#c8ced3]">
       <div
-        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,#ea580c_0%,transparent_100%)] opacity-20"
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,#c8ced3_0%,transparent_100%)] opacity-20"
         aria-hidden="true"
       />
 
@@ -20,7 +20,7 @@ export default function Dashboard() {
         <Header activeTab={tab} onTabChange={setTab} />
 
         <main className="flex-1 flex py-12 px-4 sm:px-10">
-          <div className="mx-auto w-full max-w-[1800px] flex">
+          <div className="mx-auto w-full max-w-[1280px] flex">
             <div className="w-full min-h-[72vh] flex flex-col justify-center rounded-2xl border border-[#262626] bg-[#0a0a0a] shadow-[0_12px_40px_-8px_rgba(0,0,0,0.8)] overflow-hidden">
               {tab === "balance" && <BalanceTab />}
               {tab === "transfer" && <TransferTab />}

@@ -23,18 +23,18 @@ const FEATURES = [
 
 export default function Landing() {
   return (
-    <div className="relative min-h-screen bg-[#000000] text-[#ffffff] flex flex-col selection:bg-[#ea580c]/30 selection:text-[#ea580c]">
+    <div className="relative min-h-screen bg-[#000000] text-[#ffffff] flex flex-col selection:bg-[#c8ced3]/30 selection:text-[#c8ced3]">
       <div
-        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,#ea580c_0%,transparent_100%)] opacity-20"
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,#c8ced3_0%,transparent_100%)] opacity-20"
         aria-hidden="true"
       />
 
       <div className="relative z-10 flex min-h-screen flex-col">
         {/* Top bar */}
         <header className="w-full border-b border-[#262626]">
-          <div className="mx-auto flex h-24 max-w-[1800px] items-center justify-between px-4 sm:px-10">
+          <div className="mx-auto flex h-20 max-w-[1280px] items-center justify-between px-4 sm:px-10">
             <div className="flex items-center gap-4">
-              <div className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-[#ea580c] bg-[#0a0a0a] shadow-[0_0_14px_rgba(34,197,94,0.45)]">
+              <div className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-[#c8ced3] bg-[#0a0a0a] shadow-[0_0_14px_rgba(34,197,94,0.45)]">
                 <svg
                   className="h-6 w-6 text-[#22c55e]"
                   viewBox="0 0 24 24"
@@ -51,7 +51,7 @@ export default function Landing() {
               </div>
               <div className="flex items-baseline gap-3">
                 <span className="text-2xl font-bold tracking-tight text-[#ffffff]">Aluminium ART</span>
-                <span className="font-mono text-base font-bold text-[#ea580c]">ALAL</span>
+                <span className="font-mono text-base font-bold text-[#c8ced3]">ALAL</span>
               </div>
             </div>
             <Link
@@ -66,13 +66,13 @@ export default function Landing() {
         {/* Hero */}
         <main className="flex-1">
           <div className="mx-auto max-w-[1100px] px-6 sm:px-10 py-24 text-center">
-            <span className="inline-block rounded-full border border-[#262626] bg-[#121212] px-4 py-1.5 font-mono text-sm font-semibold text-[#ea580c] mb-8">
+            <span className="inline-block rounded-full border border-[#262626] bg-[#121212] px-4 py-1.5 font-mono text-sm font-semibold text-[#c8ced3] mb-8">
               Live on Solana Devnet
             </span>
             <h1 className="text-5xl sm:text-6xl font-bold tracking-tight leading-tight">
               Own Real Aluminium.
               <br />
-              <span className="text-[#ea580c]">Digitally.</span>
+              <span className="text-[#c8ced3]">Digitally.</span>
             </h1>
             <p className="mt-7 text-xl text-[#a3a3a3] leading-relaxed max-w-[700px] mx-auto">
               Aluminium ART lets verified users digitally own a share of real,
@@ -90,7 +90,7 @@ export default function Landing() {
                 href="https://github.com/hajratahir17-cloud/ALMN-ART"
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-xl border border-[#262626] px-8 py-4 text-base font-bold text-[#ffffff] hover:border-[#ea580c] transition-all"
+                className="rounded-xl border border-[#262626] px-8 py-4 text-base font-bold text-[#ffffff] hover:border-[#c8ced3] transition-all"
               >
                 View Source
               </a>
@@ -103,7 +103,7 @@ export default function Landing() {
               {FEATURES.map((f) => (
                 <div
                   key={f.title}
-                  className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-7 hover:border-[#ea580c]/50 transition-colors"
+                  className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-7 hover:border-[#c8ced3]/50 transition-colors"
                 >
                   <div className="h-2 w-2 rounded-full bg-[#22c55e] mb-5" />
                   <h3 className="text-lg font-bold mb-3">{f.title}</h3>
@@ -113,17 +113,18 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* Who we are */}
+          {/* What this is */}
           <div className="border-t border-[#262626]">
             <div className="mx-auto max-w-[1100px] px-6 sm:px-10 py-20 text-center">
-              <h2 className="text-3xl font-bold mb-6">What We're Building</h2>
+              <h2 className="text-3xl font-bold mb-6">The Problem This Solves</h2>
               <p className="text-lg text-[#a3a3a3] leading-relaxed max-w-[750px] mx-auto">
                 Buying and trading physical metal today is slow, requires
                 large amounts, and is hard for an everyday person to access.
-                We remove those barriers, offering fast, affordable, and
-                transparent ownership of a real asset in small amounts, while
-                bringing informal metal trading into a safer, regulated
-                system - built for the PVARA regulatory sandbox.
+                Aluminium ART removes those barriers, offering fast,
+                affordable, and transparent ownership of a real asset in
+                small amounts, while bringing informal metal trading into a
+                safer, regulated system - built for the PVARA regulatory
+                sandbox.
               </p>
             </div>
           </div>

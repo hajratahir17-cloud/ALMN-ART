@@ -167,7 +167,7 @@ export default function TransferTab() {
       : 0;
 
   const getProgressBarColor = (pct: number) => {
-    if (pct >= 90) return "bg-[#ea580c] shadow-[0_0_10px_rgba(234,88,12,0.8)]";
+    if (pct >= 90) return "bg-[#c8ced3] shadow-[0_0_10px_rgba(200,206,211,0.8)]";
     if (pct >= 70) return "bg-[#f97316] shadow-[0_0_10px_rgba(249,115,22,0.6)]";
     return "bg-[#22c55e] shadow-[0_0_10px_rgba(34,197,94,0.6)]";
   };
@@ -197,7 +197,7 @@ export default function TransferTab() {
             />
           </div>
           <div className="text-base text-[#a3a3a3]">
-            <span className="font-mono text-[#ea580c] font-bold">{remainingDisplay} g</span> remaining today
+            <span className="font-mono text-[#c8ced3] font-bold">{remainingDisplay} g</span> remaining today
           </div>
         </div>
       )}
@@ -219,8 +219,8 @@ export default function TransferTab() {
       )}
 
       {status === "failed" && statusError && (
-        <div className="rounded-xl border border-[#ea580c] bg-[#ea580c]/15 p-7 space-y-2 shadow-[0_0_16px_rgba(234,88,12,0.2)]">
-          <div className="text-xl font-bold text-[#ea580c]">{statusError.title}</div>
+        <div className="rounded-xl border border-[#c8ced3] bg-[#c8ced3]/15 p-7 space-y-2 shadow-[0_0_16px_rgba(200,206,211,0.2)]">
+          <div className="text-xl font-bold text-[#c8ced3]">{statusError.title}</div>
           <div className="text-base text-[#ffffff]">{statusError.message}</div>
         </div>
       )}
@@ -232,18 +232,18 @@ export default function TransferTab() {
           value={recipient}
           onChange={(e) => setRecipient(e.target.value)}
           placeholder="Solana address"
-          className="w-full rounded-xl border border-[#262626] bg-[#000000] px-6 py-5 font-mono text-lg text-[#ffffff] placeholder-[#737373] focus:border-[#ea580c] focus:outline-none transition-colors"
+          className="w-full rounded-xl border border-[#262626] bg-[#000000] px-6 py-5 font-mono text-lg text-[#ffffff] placeholder-[#737373] focus:border-[#c8ced3] focus:outline-none transition-colors"
         />
         {recipient && (
           <div className="text-base font-bold">
             {recipientValid === null ? (
-              <span className="text-[#ea580c]">Invalid address</span>
+              <span className="text-[#c8ced3]">Invalid address</span>
             ) : recipientVerified === null ? (
               <span className="text-[#a3a3a3] font-normal">Checking verification...</span>
             ) : recipientVerified ? (
               <span className="text-[#22c55e]">Verified</span>
             ) : (
-              <span className="text-[#ea580c]">Not verified</span>
+              <span className="text-[#c8ced3]">Not verified</span>
             )}
           </div>
         )}
@@ -258,15 +258,15 @@ export default function TransferTab() {
           placeholder="0.00"
           className={`w-full rounded-xl border bg-[#000000] px-6 py-5 font-mono text-lg text-[#ffffff] placeholder-[#737373] focus:outline-none transition-colors ${
             amountExceedsCap
-              ? "border-[#ea580c] focus:border-[#ea580c] ring-1 ring-[#ea580c]"
-              : "border-[#262626] focus:border-[#ea580c]"
+              ? "border-[#c8ced3] focus:border-[#c8ced3] ring-1 ring-[#c8ced3]"
+              : "border-[#262626] focus:border-[#c8ced3]"
           }`}
         />
       </div>
 
       <div className="space-y-3 pt-2">
         {!canSend && disabledReason && (
-          <div className="text-base font-bold text-[#ea580c]">{disabledReason}</div>
+          <div className="text-base font-bold text-[#c8ced3]">{disabledReason}</div>
         )}
 
         <button

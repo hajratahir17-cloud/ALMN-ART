@@ -99,7 +99,7 @@ export default function RecentActivityFeed() {
                   <td className="py-4 px-4 sm:px-6 font-mono text-[#a3a3a3]">
                     {truncateAddress(tx.to, 6, 5)}
                   </td>
-                  <td className="py-4 px-4 sm:px-6 text-right font-mono font-bold text-[#ea580c] tabular-nums">
+                  <td className="py-4 px-4 sm:px-6 text-right font-mono font-bold text-[#c8ced3] tabular-nums">
                     {formatGrams(tx.amountGrams, 2)} g
                   </td>
                   <td className="py-4 px-4 sm:px-6 text-right font-mono text-sm text-[#a3a3a3]">
@@ -109,7 +109,7 @@ export default function RecentActivityFeed() {
                       )}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="hover:text-[#ea580c] transition-colors"
+                      className="hover:text-[#c8ced3] transition-colors"
                     >
                       {timeAgo(tx.timestamp)}
                     </a>

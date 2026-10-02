@@ -52,7 +52,7 @@ export default function ReserveTab() {
     <div className="p-10 sm:p-16 space-y-8">
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div className="rounded-xl border border-[#262626] bg-[#000000] p-7">
-          <div className="text-base font-bold text-[#ea580c] mb-2.5 uppercase tracking-wider">grams issued</div>
+          <div className="text-base font-bold text-[#c8ced3] mb-2.5 uppercase tracking-wider">grams issued</div>
           <div className="font-mono text-5xl font-bold tracking-tight text-[#ffffff] sm:text-6xl tabular-nums">
             {issuedDisplay}
           </div>
@@ -71,11 +71,11 @@ export default function ReserveTab() {
       <div className="rounded-xl border border-[#262626] bg-[#000000] p-6 space-y-4">
         <div className="flex items-center justify-between text-base">
           <span className="font-bold text-[#ffffff]">Committed reserve issued</span>
-          <span className="font-mono font-bold text-[#ea580c] text-lg">{pctCommittedIssued.toFixed(2)}%</span>
+          <span className="font-mono font-bold text-[#c8ced3] text-lg">{pctCommittedIssued.toFixed(2)}%</span>
         </div>
         <div className="h-3.5 w-full overflow-hidden rounded-full bg-[#171717]">
           <div
-            className="h-full bg-gradient-to-r from-[#ea580c] to-[#22c55e] transition-all duration-300 rounded-full shadow-[0_0_10px_rgba(234,88,12,0.5)]"
+            className="h-full bg-gradient-to-r from-[#c8ced3] to-[#22c55e] transition-all duration-300 rounded-full shadow-[0_0_10px_rgba(200,206,211,0.5)]"
             style={{ width: `${Math.min(100, pctCommittedIssued)}%` }}
           />
         </div>
@@ -84,7 +84,7 @@ export default function ReserveTab() {
       <div className="border-t border-[#262626] pt-9 space-y-6 text-lg">
         <div className="flex items-center justify-between">
           <span className="text-[#a3a3a3] font-bold">Lot ID</span>
-          <span className="font-mono font-bold text-[#ea580c]">{lotId ?? "..."}</span>
+          <span className="font-mono font-bold text-[#c8ced3]">{lotId ?? "..."}</span>
         </div>
 
         <div className="flex items-center justify-between">
@@ -100,7 +100,7 @@ export default function ReserveTab() {
                 Yes
               </span>
             ) : (
-              <span className="rounded-md border border-[#ea580c] bg-[#ea580c]/15 px-4 py-1.5 font-bold text-[#ea580c]">
+              <span className="rounded-md border border-[#c8ced3] bg-[#c8ced3]/15 px-4 py-1.5 font-bold text-[#c8ced3]">
                 Mismatch
               </span>
             )

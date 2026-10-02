@@ -1,8 +1,7 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
-import { RPC_ENDPOINT, PROGRAM_ID } from "../lib/constants";
+import { RPC_ENDPOINT } from "../lib/constants";
 
 export type Tab = "balance" | "transfer" | "reserve";
 
@@ -27,9 +26,9 @@ export default function Header({
 }) {
   return (
     <header className="sticky top-0 z-30 w-full border-b border-[#262626] bg-[#000000]/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-24 max-w-[1800px] items-center justify-between px-4 sm:px-8">
+      <div className="mx-auto flex h-20 max-w-[1280px] items-center justify-between px-4 sm:px-8">
         <div className="flex items-center gap-4">
-          <div className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-[#ea580c] bg-[#0a0a0a] shadow-[0_0_14px_rgba(34,197,94,0.45)]">
+          <div className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-[#c8ced3] bg-[#0a0a0a] shadow-[0_0_14px_rgba(34,197,94,0.45)]">
             <svg
               className="h-6 w-6 text-[#22c55e]"
               viewBox="0 0 24 24"
@@ -49,29 +48,17 @@ export default function Header({
             <span className="text-4xl font-bold tracking-tight text-[#ffffff]">
               Aluminium ART
             </span>
-            <span className="font-mono text-lg font-bold text-[#ea580c]">
+            <span className="font-mono text-lg font-bold text-[#c8ced3]">
               ALAL
             </span>
           </div>
 
-          <span className="rounded-lg border border-[#262626] bg-[#121212] px-3.5 py-1.5 font-mono text-sm font-semibold text-[#ea580c]">
+          <span className="rounded-lg border border-[#262626] bg-[#121212] px-3.5 py-1.5 font-mono text-sm font-semibold text-[#c8ced3]">
             {network}
           </span>
         </div>
 
         <div className="flex items-center gap-7">
-          <a
-            href={`https://explorer.solana.com/address/${PROGRAM_ID.toBase58()}?cluster=${
-              network === "Devnet" ? "devnet" : "custom&customUrl=" + encodeURIComponent(RPC_ENDPOINT)
-            }`}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-2 text-base text-[#a3a3a3] transition-colors hover:text-[#ffffff]"
-          >
-            <span>View program on Explorer</span>
-            <ExternalLink className="h-5 w-5 text-[#ea580c]" />
-          </a>
-
           <WalletMultiButton
             style={{
               backgroundColor: "#22c55e",
@@ -88,7 +75,7 @@ export default function Header({
       </div>
 
       <div className="w-full border-t border-[#262626]">
-        <div className="mx-auto flex max-w-[1800px] px-4 sm:px-8">
+        <div className="mx-auto flex max-w-[1280px] px-4 sm:px-8">
           <nav className="flex space-x-10" aria-label="Tabs">
             {TABS.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -103,7 +90,7 @@ export default function Header({
                   <span>{tab.label}</span>
                   {isActive && (
                     <span
-                      className="absolute inset-x-0 bottom-0 h-[3px] bg-[#ea580c] shadow-[0_0_10px_rgba(234,88,12,0.7)]"
+                      className="absolute inset-x-0 bottom-0 h-[3px] bg-[#c8ced3] shadow-[0_0_10px_rgba(200,206,211,0.7)]"
                       aria-hidden="true"
                     />
                   )}
