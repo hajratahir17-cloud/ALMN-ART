@@ -184,6 +184,27 @@ need to point the app at your deployment:
   `DEPLOYMENTS.md`, or run `scripts/seed.ts` to create your own fresh
   test mint and wallets to demo against
 
+### 10. Connect a wallet to actually use the app
+
+The app needs a real Solana wallet browser extension to sign
+transactions - it cannot send anything on its own.
+
+1. Install the Phantom or Solflare browser extension.
+2. Switch the wallet to **Devnet**:
+   - Phantom: Settings -> Developer Settings -> turn on Testnet Mode,
+     then select Devnet.
+   - Solflare: Settings -> Network -> Devnet.
+3. Fund the wallet with free devnet SOL from
+   https://faucet.solana.com, or import one of the pre-funded demo
+   wallets from `scripts/seed.ts`'s output (importing uses the
+   wallet's "Import Private Key" option).
+4. On the running app, click **Connect Wallet** (top right) and pick
+   the wallet you just set up.
+5. The wallet must also pass this program's own KYC check before it
+   can send or receive tokens - call `add_verified_wallet` for it (see
+   `scripts/seed.ts` for an example), or use a wallet `seed.ts` already
+   verified for you.
+
 ## The evidence folder, explained simply
 
 Anyone can claim their system works. This folder is the difference between
@@ -217,5 +238,6 @@ every code change (see `.github/workflows/ci.yml`).
 
 See `DEPLOYMENTS.md` for the exact address of the live program and what
 has been verified against it.
+
 
 
