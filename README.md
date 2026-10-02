@@ -46,6 +46,144 @@ This repository holds everything needed to review and verify the system: the cod
 | `RECALL.md` | Step-by-step guide to how a compliance recall works, including mistakes we ran into and fixed. |
 | `ARCHITECTURE.md` | A deeper explanation of how the pieces connect and why certain design decisions were made. |
 
+## Setting up and running this project
+
+Follow these steps in order. Every command below is exactly what this
+project actually uses - nothing extra.
+
+### 1. Install the required tools
+
+You need five things installed on your computer before anything else
+will work:
+
+| Tool | Version used by this project | How to install |
+|---|---|---|
+| Git | any recent version | https://git-scm.com/downloads |
+| Rust | 1.89.0 | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
+| Solana CLI | 3.1.10 | `sh -c "$(curl -sSfL https://release.anza.xyz/v3.1.10/install)"` |
+| Anchor CLI | 1.1.2 | see command block below |
+| Node.js | 20 | https://nodejs.org (or use `nvm install 20`) |
+
+Anchor CLI needs its own installer (called `avm`) run after Rust is
+installed:
+
+```bash
+cargo install --git https://github.com/coral-xyz/anchor avm --locked --force
+avm install 1.1.2
+avm use 1.1.2
+```
+
+After installing Rust and Solana, add them to your terminal's PATH if
+the installer didn't already do it, then confirm everything is there:
+
+```bash
+rustc --version
+solana --version
+anchor --version
+node --version
+```
+
+### 2. Download (clone) the project
+
+```bash
+git clone https://github.com/hajratahir17-cloud/ALMN-ART.git
+cd ALMN-ART
+```
+
+### 3. Create a Solana wallet and get test funds
+
+This project runs on Solana's devnet (a free test network - no real
+money involved). You need a wallet keypair and some free test SOL to
+pay transaction fees:
+
+```bash
+solana-keygen new --no-bip39-passphrase
+solana config set --url https://api.devnet.solana.com
+solana airdrop 2
+```
+
+If the airdrop is rate-limited (common), get free devnet SOL instead
+from https://faucet.solana.com - paste in the address printed by
+`solana address`.
+
+### 4. Install the JavaScript dependencies
+
+```bash
+npm install
+```
+
+### 5. Build the program
+
+The program that gets built is `programs/aluminium-art` - this is the
+one on-chain smart contract this whole project is built around.
+
+```bash
+anchor build
+```
+
+This compiles the Rust code into a deployable program. It can take a
+few minutes the first time.
+
+### 6. Deploy the program
+
+To deploy to devnet (the live test network this project is already
+running on):
+
+```bash
+anchor deploy --provider.cluster devnet
+```
+
+To instead deploy to a local test validator on your own machine
+(useful for fast, free, repeated testing):
+
+```bash
+solana-test-validator --reset
+```
+
+Leave that running in its own terminal, then in a second terminal:
+
+```bash
+anchor deploy --provider.cluster localnet
+```
+
+### 7. Run the test suite
+
+```bash
+npx ts-mocha -t 60000 tests/01-deny-path.ts tests/02-caps.ts tests/03-reserve-invariant.ts tests/04-authority.ts
+```
+
+This runs all 13 automated tests covering every rule the system
+enforces. All of them should pass.
+
+### 8. Generate the evidence bundle (optional)
+
+This replays the entire system end-to-end against a live cluster and
+writes real proof of every step into `evidence/`:
+
+```bash
+npx tsc scripts/evidence.ts --outDir dist --module commonjs --target es2020 --esModuleInterop --skipLibCheck --resolveJsonModule
+ANCHOR_PROVIDER_URL=https://api.devnet.solana.com ANCHOR_WALLET=~/.config/solana/id.json node dist/evidence.js
+```
+
+### 9. Run and connect the web app
+
+```bash
+cd app
+npm install
+npm run build
+npm start
+```
+
+Then open `http://localhost:3000` in a browser. Before this works, you
+need to point the app at your deployment:
+
+- Set `NEXT_PUBLIC_RPC_ENDPOINT` in `app/.env.local` to your cluster's
+  RPC URL (e.g. `https://api.devnet.solana.com`)
+- Make sure the addresses in `app/lib/constants.ts` match your
+  deployment - either use the live addresses already in
+  `DEPLOYMENTS.md`, or run `scripts/seed.ts` to create your own fresh
+  test mint and wallets to demo against
+
 ## The evidence folder, explained simply
 
 Anyone can claim their system works. This folder is the difference between
@@ -69,42 +207,15 @@ performing a full compliance recall. Every single step is recorded.
   the code they're reading here is really what's running - not a
   different, unreviewed version.
 
-To generate a fresh copy of this evidence yourself:
-
-```bash
-npx tsc scripts/evidence.ts --outDir dist --module commonjs --target es2020 --esModuleInterop --skipLibCheck --resolveJsonModule
-ANCHOR_PROVIDER_URL=https://api.devnet.solana.com ANCHOR_WALLET=~/.config/solana/id.json node dist/evidence.js
-```
-
-This creates a brand new test token and test wallets each time it runs,
-so it costs a very small amount of test-network currency (not real
-money) and takes a few minutes.
-
-## Running the automated tests
-
-```bash
-npx ts-mocha -t 60000 tests/01-deny-path.ts tests/02-caps.ts tests/03-reserve-invariant.ts tests/04-authority.ts
-```
-
-These run automatically on every code change (see
-`.github/workflows/ci.yml`) and all currently pass.
-
-## Running the web app
-
-```bash
-cd app
-npm install
-npm run build
-npm start
-```
-
-You'll need to point it at a live network (see `app/.env.local`) and
-have the token/account addresses in `app/lib/constants.ts` match a real
-deployment - see `DEPLOYMENTS.md` for the current live addresses, or run
-`scripts/seed.ts` to create your own test deployment.
+See step 8 above for the exact command to generate a fresh copy. It
+creates a brand new test token and test wallets each time it runs, so
+it costs a very small amount of test-network currency (not real money)
+and takes a few minutes. These same tests also run automatically on
+every code change (see `.github/workflows/ci.yml`).
 
 ## Where this is currently live
 
 See `DEPLOYMENTS.md` for the exact address of the live program and what
 has been verified against it.
+
 
