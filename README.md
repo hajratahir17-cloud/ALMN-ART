@@ -1,6 +1,5 @@
 # Aluminium ART (ALAL)
 
-**Live demo:** https://almn-art-8v2h.vercel.app/ - open this in any browser, no install needed, works on devnet.
 
 **What this is:** a digital token that represents real, physical aluminium. Every token in circulation is backed by an equal amount of aluminium sitting in a verified storage facility - the system will not let more tokens exist than there is metal to back them. Only people who have passed identity verification (KYC) can hold or send the tokens, and a compliance team has a way to legally seize tokens from a wallet if required by law - for example, in response to a court order or a sanctions match.
 
